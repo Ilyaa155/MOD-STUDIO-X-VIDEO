@@ -10,7 +10,7 @@ type ExportClip = {
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
  sourcePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; brightness?:number; contrast?:number; saturation?:number;
 };
-type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string };
+type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
 type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number };
 
 const createWindow = () => {
@@ -157,7 +157,11 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
    await fs.writeFile(titleFile, title.text, 'utf8');
    const color = /^#[0-9a-f]{6}$/i.test(title.color) ? '0x' + title.color.slice(1) : 'white';
    const nextBase = 'titlebase' + titleIndex;
-   filters.push(`[${base}]drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':textfile='${titleFileName}':fontsize=${Math.max(12, Math.min(120, title.fontSize))}:fontcolor=${color}:borderw=2:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,${title.start},${title.start + title.duration})'[${nextBase}]`);
+   const animation = title.animation || 'none';
+   const alpha = animation === 'fade' ? `:alpha='if(lt(t-${title.start},0.5),(t-${title.start})/0.5,if(gt(t-${title.start + title.duration},-0.5),(${title.start + title.duration}-t)/0.5,1))'` : '';
+   const y = animation === 'slide' ? `:y='if(lt(t-${title.start},0.6),h-(h-text_h)*((t-${title.start})/0.6),(h-text_h)/2)'` : `:y=(h-text_h)/2`;
+   const size = animation === 'zoom' ? `:fontsize='${Math.max(12,Math.min(120,title.fontSize))}*if(lt(t-${title.start},0.6),0.5+0.5*(t-${title.start})/0.6,1)'` : `:fontsize=${Math.max(12, Math.min(120, title.fontSize))}`;
+   filters.push(`[${base}]drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':textfile='${titleFileName}'${size}:fontcolor=${color}${alpha}:borderw=2:bordercolor=black:x=(w-text_w)/2${y}:enable='between(t,${title.start},${title.start + title.duration})'[${nextBase}]`);
    base = nextBase;
   }
   filters.push(`[${base}]trim=duration=${end},setpts=PTS-STARTPTS[vout]`);
