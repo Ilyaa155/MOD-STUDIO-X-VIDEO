@@ -94,7 +94,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
   const audioLabels: string[] = [];
   for (const clip of eligible) {
    const duration = Math.max(0, clip.sourceOut - clip.sourceIn);
-   if (!duration) { if (clip.kind === 'audio') inputIndex++; continue; }
+   if (!duration) { inputIndex++; continue; }
    if (clip.kind === 'video') {
     const label = 'v' + videoCount;
     const out = 'base' + (videoCount + 1);
