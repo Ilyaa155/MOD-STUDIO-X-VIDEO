@@ -109,12 +109,12 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
   let titleIndex = 0;
   for (const title of (request.textOverlays || [])) {
    if (!title.text?.trim() || title.duration <= 0) continue;
-   const titleFile = path.join(temp, 'title-' + titleIndex++ + '.txt');
+   const titleFileName = 'title-' + titleIndex++ + '.txt';
+   const titleFile = path.join(temp, titleFileName);
    await fs.writeFile(titleFile, title.text, 'utf8');
-   const escapedTextPath = titleFile.replace(/\\\\/g, '/').replace(':', '\\\\:').replace(/'/g, "\\\\'");
    const color = /^#[0-9a-f]{6}$/i.test(title.color) ? '0x' + title.color.slice(1) : 'white';
    const nextBase = 'titlebase' + titleIndex;
-   filters.push(`[${base}]drawtext=fontfile='C\\\\:/Windows/Fonts/arial.ttf':textfile='${escapedTextPath}':fontsize=${Math.max(12, Math.min(120, title.fontSize))}:fontcolor=${color}:borderw=2:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,${title.start},${title.start + title.duration})'[${nextBase}]`);
+   filters.push(\`[\${base}]drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':textfile='\${titleFileName}':fontsize=\${Math.max(12, Math.min(120, title.fontSize))}:fontcolor=\${color}:borderw=2:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,\${title.start},\${title.start + title.duration})'[\${nextBase}]\`);
    base = nextBase;
   }
   filters.push(`[${base}]trim=duration=${end},setpts=PTS-STARTPTS[vout]`);
@@ -125,7 +125,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
   if (audioLabels.length) args.push('-c:a', 'aac', '-b:a', '192k');
   args.push('-movflags', '+faststart', '-t', String(end), result.filePath);
   const ffmpeg = app.isPackaged ? path.join(process.resourcesPath, 'ffmpeg', 'ffmpeg.exe') : (require('ffmpeg-static') as string);
-  await runFfmpeg(ffmpeg, args, win);
+  await runFfmpeg(ffmpeg, args, win, temp);
   win.webContents.send('export:progress', end);
   return { canceled: false, filePath: result.filePath };
  } finally {
