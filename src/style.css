@@ -18,3 +18,5 @@
 .previewLayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;pointer-events:none}
 
 .subtitleActions{display:flex;gap:8px;flex-wrap:wrap}.subtitleActions button{background:#272b42;border:1px solid #414765;color:#dcdcf2;border-radius:7px;padding:9px 10px;font-size:10px}.subtitleActions button:disabled{opacity:.4;cursor:not-allowed}
+
+.colorGrade{margin-top:14px;padding-top:12px;border-top:1px solid #292d43;display:grid;gap:10px}.colorGrade>b{font-size:11px;letter-spacing:.08em;color:#b9bde0}.colorGrade label{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center}.colorGrade label input{grid-column:1/-1;width:100%}.colorGrade small{color:#9da4c4;font-variant-numeric:tabular-nums}
