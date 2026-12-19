@@ -1,10 +1,23 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+
+type ExportClip = {
+ id: string; kind: 'video' | 'audio'; name: string; start: number;
+ sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
+ sourcePath?: string; dataUrl?: string;
+};
+type ExportRequest = { clips: ExportClip[]; width: number; height: number; fps: number };
+
 const createWindow = () => {
  const win = new BrowserWindow({ width: 1500, height: 940, minWidth: 1100, minHeight: 720, backgroundColor: '#090b12', title: 'MOD STUDIO X VIDEO', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
  if (app.isPackaged) win.loadFile(path.join(__dirname, '../dist/index.html')); else win.loadURL('http://localhost:5173');
+ return win;
 };
+
 ipcMain.handle('project:save', async (_event, content: string) => {
  const result = await dialog.showSaveDialog({ title: 'Сохранить проект MOD STUDIO X VIDEO', defaultPath: 'Мой проект.msxv', filters: [{ name: 'Проект MOD STUDIO X VIDEO', extensions: ['msxv', 'json'] }] });
  if (result.canceled || !result.filePath) return { canceled: true };
@@ -16,5 +29,98 @@ ipcMain.handle('project:open', async () => {
  if (result.canceled || !result.filePaths[0]) return { canceled: true };
  return { canceled: false, filePath: result.filePaths[0], content: await fs.readFile(result.filePaths[0], 'utf8') };
 });
+
+const runFfmpeg = (binary: string, args: string[], win: BrowserWindow) => new Promise<void>((resolve, reject) => {
+ const child = spawn(binary, args, { windowsHide: true });
+ let stderr = '';
+ child.stderr.on('data', chunk => {
+  const line = String(chunk);
+  stderr = (stderr + line).slice(-12000);
+  const match = line.match(/time=(\d+):(\d+):(\d+(?:\.\d+)?)/);
+  if (match) {
+   const seconds = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+   win.webContents.send('export:progress', seconds);
+  }
+ });
+ child.on('error', reject);
+ child.on('close', code => code === 0 ? resolve() : reject(new Error(stderr || 'FFmpeg завершился с кодом ' + code)));
+});
+
+ipcMain.handle('export:video', async (event, request: ExportRequest) => {
+ const win = BrowserWindow.fromWebContents(event.sender);
+ if (!win) throw new Error('Окно редактора недоступно');
+ const result = await dialog.showSaveDialog(win, { title: 'Экспорт видео', defaultPath: 'MOD-STUDIO-X-VIDEO.mp4', filters: [{ name: 'Видео MP4', extensions: ['mp4'] }] });
+ if (result.canceled || !result.filePath) return { canceled: true };
+ const clips = Array.isArray(request?.clips) ? request.clips : [];
+ if (!clips.some(c => c.kind === 'video')) throw new Error('Добавьте хотя бы один видеоклип на таймлайн.');
+ const width = Math.max(320, Math.min(3840, Math.round(request.width || 1920)));
+ const height = Math.max(240, Math.min(2160, Math.round(request.height || 1080)));
+ const fps = Math.max(24, Math.min(60, Math.round(request.fps || 30)));
+ const end = clips.reduce((n, c) => Math.max(n, c.start + Math.max(0, (c.sourceOut - c.sourceIn) / Math.max(.01, c.speed))), 0);
+ if (!Number.isFinite(end) || end <= 0) throw new Error('Длительность проекта равна нулю.');
+ const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'mod-studio-export-'));
+ try {
+  const inputs: string[] = [];
+  for (const clip of clips) {
+   if (clip.muted && clip.kind === 'audio') continue;
+   if (clip.sourcePath) inputs.push(clip.sourcePath);
+   else if (clip.dataUrl?.startsWith('data:')) {
+    const match = clip.dataUrl.match(/^data:([^;,]+)?;base64,(.+)$/s);
+    if (!match) throw new Error('Не удалось прочитать медиафайл: ' + clip.name);
+    const ext = match[1]?.includes('wav') ? 'wav' : match[1]?.includes('mpeg') ? 'mp3' : match[1]?.includes('mp4') ? 'mp4' : match[1]?.includes('ogg') ? 'ogg' : 'webm';
+    const file = path.join(temp, randomUUID() + '.' + ext);
+    await fs.writeFile(file, Buffer.from(match[2], 'base64'));
+    inputs.push(file);
+   } else throw new Error('Нет доступного исходного файла: ' + clip.name);
+  }
+  const eligible = clips.filter(c => !(c.muted && c.kind === 'audio'));
+  const args: string[] = ['-y', '-f', 'lavfi', '-i', `color=c=black:s=${width}x${height}:r=${fps}:d=${end}`];
+  for (const file of inputs) args.push('-i', file);
+  const filters: string[] = ['[0:v]format=rgba[base0]'];
+  let base = 'base0';
+  let inputIndex = 1;
+  let videoCount = 0;
+  const audioLabels: string[] = [];
+  for (const clip of eligible) {
+   const duration = Math.max(0, clip.sourceOut - clip.sourceIn);
+   if (!duration) { if (clip.kind === 'audio') inputIndex++; continue; }
+   if (clip.kind === 'video') {
+    const label = 'v' + videoCount;
+    const out = 'base' + (videoCount + 1);
+    const clipEnd = clip.start + duration / Math.max(.01, clip.speed);
+    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba,setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
+    filters.push(`[${base}][${label}]overlay=0:0:eof_action=pass:enable='between(t,${clip.start},${clipEnd})'[${out}]`);
+    base = out; videoCount++;
+   } else {
+    const label = 'a' + audioLabels.length;
+    const speed = Math.max(.25, Math.min(4, clip.speed || 1));
+    const atempo: number[] = [];
+    let remaining = speed;
+    while (remaining > 2) { atempo.push(2); remaining /= 2; }
+    while (remaining < .5) { atempo.push(.5); remaining /= .5; }
+    atempo.push(remaining);
+    const tempo = atempo.map(v => 'atempo=' + v).join(',');
+    const delay = Math.max(0, Math.round(clip.start * 1000));
+    filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${tempo},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${delay}|${delay}[${label}]`);
+    audioLabels.push('[' + label + ']');
+   }
+   inputIndex++;
+  }
+  filters.push(`[${base}]trim=duration=${end},setpts=PTS-STARTPTS[vout]`);
+  if (audioLabels.length) filters.push(`${audioLabels.join('')}amix=inputs=${audioLabels.length}:duration=longest:normalize=0,atrim=duration=${end}[aout]`);
+  args.push('-filter_complex', filters.join(';'), '-map', '[vout]');
+  if (audioLabels.length) args.push('-map', '[aout]'); else args.push('-an');
+  args.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(fps));
+  if (audioLabels.length) args.push('-c:a', 'aac', '-b:a', '192k');
+  args.push('-movflags', '+faststart', '-t', String(end), result.filePath);
+  const ffmpeg = app.isPackaged ? path.join(process.resourcesPath, 'ffmpeg', 'ffmpeg.exe') : (require('ffmpeg-static') as string);
+  await runFfmpeg(ffmpeg, args, win);
+  win.webContents.send('export:progress', end);
+  return { canceled: false, filePath: result.filePath };
+ } finally {
+  await fs.rm(temp, { recursive: true, force: true });
+ }
+});
+
 app.whenReady().then(() => { createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
