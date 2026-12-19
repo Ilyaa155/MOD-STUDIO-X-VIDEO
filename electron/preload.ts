@@ -3,6 +3,12 @@ import { pathToFileURL } from 'node:url';
 contextBridge.exposeInMainWorld('modApi', {
  saveProject: (content: string) => ipcRenderer.invoke('project:save', content),
  openProject: () => ipcRenderer.invoke('project:open'),
+ exportVideo: (request: unknown) => ipcRenderer.invoke('export:video', request),
+ onExportProgress: (callback: (seconds: number) => void) => {
+  const listener = (_event: Electron.IpcRendererEvent, seconds: number) => callback(seconds);
+  ipcRenderer.on('export:progress', listener);
+  return () => ipcRenderer.removeListener('export:progress', listener);
+ },
  getPathForFile: (file: File) => webUtils.getPathForFile(file),
  pathToFileUrl: (filePath: string) => pathToFileURL(filePath).href
 });
