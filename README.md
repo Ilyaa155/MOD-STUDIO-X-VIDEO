@@ -10,7 +10,7 @@ Desktop video editor built with Electron, React, TypeScript and Vite.
 - Undo/redo for timeline edits and keyboard shortcuts.
 - Sequential video preview synchronized to the timeline playhead.
 - Voiceover recording while watching the video, with pause/resume and separate audio clips.
-- Per-clip playback speed, volume and mute; track mute.
+- Per-clip playback speed and volume; track mute.
 - Text overlays with timed visibility.
 - Preview color effects: monochrome, warm tone and vivid saturation.
 - Fade-in/fade-out transitions on video and audio clips.
@@ -33,7 +33,7 @@ The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it
 
 ## Current limitations
 
-- The preview displays one active video clip at a time; multi-track compositing is performed by the FFmpeg export engine.
+- The preview displays one active video clip at a time; multi-track compositing and audio mixing are performed by the FFmpeg export engine. Audio tracks are not yet mixed live during preview.
 - Circle/rounded masks currently affect preview only and are not burned into the exported file.
 - Text overlays and the listed color/fade effects are exported; advanced keyframes, motion tracking, chroma key, nested sequences and professional mask controls are not implemented yet.
 - MOD AI is intentionally marked unavailable until a real AI provider is configured.
