@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "vite",
     "dev:electron": "tsc -p electron/tsconfig.json && concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
-    "build": "tsc -p electron/tsconfig.json && vite build && electron-builder --win nsis",
-    "build:dir": "tsc -p electron/tsconfig.json && vite build && electron-builder --win dir"
+    "build": "tsc -p electron/tsconfig.json && vite build && electron-builder --win nsis --publish never",
+    "build:dir": "tsc -p electron/tsconfig.json && vite build && electron-builder --win dir --publish never"
   },
   "dependencies": {
     "react": "^18.3.1",
