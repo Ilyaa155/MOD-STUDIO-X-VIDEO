@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 type ExportClip = {
  id: string; kind: 'video' | 'audio'; name: string; start: number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
- sourcePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean;
+ sourcePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; brightness?:number; contrast?:number; saturation?:number;
 };
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string };
 type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number };
@@ -103,7 +103,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const fadeIn = Math.max(0, Math.min(timelineDuration, clip.fadeIn || 0));
     const fadeOut = Math.max(0, Math.min(timelineDuration, clip.fadeOut || 0));
     const fades = (fadeIn ? `,fade=t=in:st=0:d=${fadeIn}` : '') + (fadeOut ? `,fade=t=out:st=${Math.max(0, timelineDuration-fadeOut)}:d=${fadeOut}` : '');
-    const effect = clip.effect === 'mono' ? ',hue=s=0' : clip.effect === 'warm' ? ',colorbalance=rs=.08:gs=.02:bs=-.06' : clip.effect === 'vivid' ? ',eq=saturation=1.6:contrast=1.08' : '';
+    const presetEffect = clip.effect === 'mono' ? ',hue=s=0' : clip.effect === 'warm' ? ',colorbalance=rs=.08:gs=.02:bs=-.06' : clip.effect === 'vivid' ? ',eq=saturation=1.25:contrast=1.05' : '';\n    const brightness = Math.max(-0.5, Math.min(0.5, clip.brightness || 0));\n    const contrast = Math.max(0.5, Math.min(2, clip.contrast ?? 1));\n    const saturation = Math.max(0, Math.min(2, clip.saturation ?? 1));\n    const colorAdjust = (brightness !== 0 || contrast !== 1 || saturation !== 1) ? `,eq=brightness=${brightness}:contrast=${contrast}:saturation=${saturation}` : '';\n    const effect = presetEffect + colorAdjust;
     const chroma = clip.chromaKey ? ',chromakey=0x00FF00:0.15:0.08' : '';
     const stabilization = clip.stabilize ? ',deshake' : '';
     filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${fades}${effect}${stabilization}${chroma},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba,setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
