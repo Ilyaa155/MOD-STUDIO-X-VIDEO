@@ -20,6 +20,9 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Verify bundled FFmpeg capabilities
+        run: |
+          node -e "const cp=require('node:child_process'); const ff=require('ffmpeg-static'); const filters=cp.execFileSync(ff,['-hide_banner','-filters'],{encoding:'utf8'}); const encoders=cp.execFileSync(ff,['-hide_banner','-encoders'],{encoding:'utf8'}); for(const name of ['drawtext','overlay','fade','afade','amix']) if(!filters.includes(name)) throw new Error('Missing FFmpeg filter: '+name); for(const name of ['libx264','aac']) if(!encoders.includes(name)) throw new Error('Missing FFmpeg encoder: '+name);"
       - name: Build Windows installer
         run: npm run build
       - name: Upload installer
