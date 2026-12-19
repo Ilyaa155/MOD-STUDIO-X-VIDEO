@@ -6,9 +6,9 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
-    "dev:electron": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
-    "build": "tsc -b && vite build && electron-builder --win nsis",
-    "build:dir": "tsc -b && vite build && electron-builder --win dir"
+    "dev:electron": "tsc -p electron/tsconfig.json && concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "build": "tsc -p electron/tsconfig.json && vite build && electron-builder --win nsis",
+    "build:dir": "tsc -p electron/tsconfig.json && vite build && electron-builder --win dir"
   },
   "dependencies": {
     "react": "^18.3.1",
