@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 type ExportClip = {
  id: string; kind: 'video' | 'audio'; name: string; start: number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
- sourcePath?: string; dataUrl?: string;
+ sourcePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid';
 };
 type ExportRequest = { clips: ExportClip[]; width: number; height: number; fps: number };
 
@@ -88,7 +88,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const label = 'v' + videoCount;
     const out = 'base' + (videoCount + 1);
     const clipEnd = clip.start + duration / Math.max(.01, clip.speed);
-    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba,setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
+    const effect = clip.effect === 'mono' ? ',hue=s=0' : clip.effect === 'warm' ? ',colorbalance=rs=.08:gs=.02:bs=-.06' : clip.effect === 'vivid' ? ',eq=saturation=1.6:contrast=1.08' : '';\n    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${effect},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba,setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
     filters.push(`[${base}][${label}]overlay=0:0:eof_action=pass:enable='between(t,${clip.start},${clipEnd})'[${out}]`);
     base = out; videoCount++;
    } else {
