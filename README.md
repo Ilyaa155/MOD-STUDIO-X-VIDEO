@@ -33,9 +33,9 @@ The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it
 
 ## Current limitations
 
-- The preview displays one active video clip at a time; multi-track video compositing is performed by the FFmpeg export engine. Separate audio clips are synchronized during preview.
+- The preview composites overlapping video clips from multiple tracks and synchronizes their playback to the timeline.
 - Circle/rounded masks currently affect preview only and are not burned into the exported file.
-- Text overlays and the listed color/fade effects are exported; advanced keyframes, motion tracking, chroma key, nested sequences and professional mask controls are not implemented yet.
+- Chroma Key (green-screen removal) and FFmpeg deshake stabilization are available per clip during export. Advanced keyframes, motion tracking, nested sequences and professional mask controls are not implemented yet.
 - MOD AI is intentionally marked unavailable until a real AI provider is configured.
 - Project files currently store absolute media paths for imported files. Keep source media in place when reopening a project on another computer.
 - Export is MP4/H.264 with AAC audio. Other container/codec presets are not yet exposed.
