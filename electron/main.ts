@@ -36,7 +36,7 @@ const probeHasAudio = (binary: string, file: string) => new Promise<boolean>((re
  let stderr = '';
  child.stderr.on('data', chunk => { stderr += String(chunk); });
  child.on('error', reject);
- child.on('close', () => resolve(/Stream #\\d+:\\d+.*Audio:/i.test(stderr)));
+ child.on('close', () => resolve(/Stream #\d+:\d+.*Audio:/i.test(stderr)));
 });
 
 const runFfmpeg = (binary: string, args: string[], win: BrowserWindow, cwd?: string) => new Promise<void>((resolve, reject) => {
