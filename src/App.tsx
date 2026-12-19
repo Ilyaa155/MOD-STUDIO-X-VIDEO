@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createTrack, clipDuration, splitClip as splitTimelineClip, moveClip as moveTimelineClip, trimClip as trimTimelineClip, rippleDelete, type Track, type TimelineClip } from './editor/model';
 
-type Clip = TimelineClip & { duration: number; file?: File; filePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid' };\ntype TextOverlay = { id:string; text:string; start:number; duration:number; fontSize:number; color:string };
+type Clip = TimelineClip & { duration: number; file?: File; filePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid' };
+type TextOverlay = { id:string; text:string; start:number; duration:number; fontSize:number; color:string };
 declare global { interface Window { modApi?: { saveProject: (content: string) => Promise<{canceled:boolean;filePath?:string}>; openProject: () => Promise<{canceled:boolean;filePath?:string;content?:string}>; getPathForFile: (file:File) => string; pathToFileUrl: (filePath:string) => string; exportVideo: (request: unknown) => Promise<{canceled:boolean;filePath?:string}>; onExportProgress: (callback:(seconds:number)=>void)=>()=>void } } }
 const fmt = (n:number) => { const m=Math.floor(n/60); const s=Math.floor(n%60); return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
 export default function App() {
