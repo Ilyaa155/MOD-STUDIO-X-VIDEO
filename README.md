@@ -16,6 +16,7 @@ Desktop video editor built with Electron, React, TypeScript and Vite.
 - Fade-in/fade-out transitions on video and audio clips.
 - Circle and rounded preview masks.
 - Native project save/open using `.msxv` files.
+- Automatic local session snapshots with recovery of the latest autosaved project on desktop restart (media paths must remain available).
 - MP4 export through bundled FFmpeg, with selectable 720p, Full HD, 2K and 4K output and 24/30/60 FPS.
 - Export mixes audio from video sources and separate audio/voiceover clips.
 
