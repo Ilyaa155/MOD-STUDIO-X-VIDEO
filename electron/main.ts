@@ -8,10 +8,22 @@ import { randomUUID } from 'node:crypto';
 type ExportClip = {
  id: string; kind: 'video' | 'audio'; name: string; start: number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
- sourcePath?: string; dataUrl?: string; lutPath?:string; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; brightness?:number; contrast?:number; saturation?:number;
+ sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; brightness?:number; contrast?:number; saturation?:number;
 };
+type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
 type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number };
+
+const motionExpression = (frames:ExportKeyframe[], key:'x'|'y'|'scale'|'opacity', fallback:number, timeExpr:string) => {
+ if (!frames.length) return String(fallback);
+ const sorted = [...frames].sort((a,b)=>a.time-b.time);
+ let expr = String(sorted[sorted.length-1][key]);
+ for (let i=sorted.length-2;i>=0;i--) {
+  const a=sorted[i], b=sorted[i+1], span=Math.max(.001,b.time-a.time);
+  expr = `if(lt(${timeExpr},${b.time}),${a[key]}+(${b[key]}-${a[key]})*(${timeExpr}-${a.time})/${span},${expr})`;
+ }
+ return `if(lt(${timeExpr},${sorted[0].time}),${sorted[0][key]},${expr})`;
+};
 
 const createWindow = () => {
  const win = new BrowserWindow({ width: 1500, height: 940, minWidth: 1100, minHeight: 720, backgroundColor: '#090b12', title: 'MOD STUDIO X VIDEO', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
@@ -109,12 +121,21 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const saturation = Math.max(0, Math.min(2, clip.saturation ?? 1));
     const colorAdjust = (brightness !== 0 || contrast !== 1 || saturation !== 1) ? `,eq=brightness=${brightness}:contrast=${contrast}:saturation=${saturation}` : '';
     const effect = presetEffect + colorAdjust;
+    const frames = clip.keyframes || [];
+    const localTime = `(t+${clip.start})`;
+    const scaleExpr = motionExpression(frames,'scale',1,localTime);
+    const alphaExpr = motionExpression(frames,'opacity',1,localTime);
+    const xExpr = motionExpression(frames,'x',0,'t');
+    const yExpr = motionExpression(frames,'y',0,'t');
+    const motionFilters = frames.length ? `,scale=w='iw*${scaleExpr}':h='ih*${scaleExpr}':eval=frame,colorchannelmixer=aa='${alphaExpr}'` : '';
     const lutFile = clip.lutPath ? clip.lutPath.replace(/\\/g, '/').replace(':', '\\:').replace(/'/g, "\\'") : '';
     const lut = lutFile ? `,lut3d=file='${lutFile}'` : '';
     const chroma = clip.chromaKey ? ',chromakey=0x00FF00:0.15:0.08' : '';
     const stabilization = clip.stabilize ? ',deshake' : '';
-    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${fades}${effect}${lut}${stabilization}${chroma},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba,setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
-    filters.push(`[${base}][${label}]overlay=0:0:eof_action=pass:enable='between(t,${clip.start},${clipEnd})'[${out}]`);
+    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${fades}${effect}${lut}${stabilization}${chroma},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba${motionFilters},setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
+    const overlayX = frames.length ? `(W-w)/2+${xExpr}` : '0';
+    const overlayY = frames.length ? `(H-h)/2+${yExpr}` : '0';
+    filters.push(`[${base}][${label}]overlay=x='${overlayX}':y='${overlayY}':eof_action=pass:enable='between(t,${clip.start},${clipEnd})'[${out}]`);
     base = out; videoCount++;
     if (!clip.muted && inputAudio[inputIndex - 1]) {
      const audioLabel = 'a' + audioLabels.length;
