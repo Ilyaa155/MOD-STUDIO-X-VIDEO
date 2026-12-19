@@ -31,6 +31,14 @@ ipcMain.handle('project:open', async () => {
  return { canceled: false, filePath: result.filePaths[0], content: await fs.readFile(result.filePaths[0], 'utf8') };
 });
 
+const probeHasAudio = (binary: string, file: string) => new Promise<boolean>((resolve, reject) => {
+ const child = spawn(binary, ['-hide_banner', '-nostdin', '-i', file], { windowsHide: true });
+ let stderr = '';
+ child.stderr.on('data', chunk => { stderr += String(chunk); });
+ child.on('error', reject);
+ child.on('close', () => resolve(/Stream #\\d+:\\d+.*Audio:/i.test(stderr)));
+});
+
 const runFfmpeg = (binary: string, args: string[], win: BrowserWindow, cwd?: string) => new Promise<void>((resolve, reject) => {
  const child = spawn(binary, args, { windowsHide: true, cwd });
  let stderr = '';
@@ -75,8 +83,10 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
    } else throw new Error('Нет доступного исходного файла: ' + clip.name);
   }
   const eligible = clips.filter(c => !(c.muted && c.kind === 'audio'));
+  const ffmpeg = app.isPackaged ? path.join(process.resourcesPath, 'ffmpeg', 'ffmpeg.exe') : (require('ffmpeg-static') as string);
   const args: string[] = ['-y', '-f', 'lavfi', '-i', `color=c=black:s=${width}x${height}:r=${fps}:d=${end}`];
   for (const file of inputs) args.push('-i', file);
+  const inputAudio = await Promise.all(eligible.map((clip, index) => clip.kind === 'video' && !clip.muted ? probeHasAudio(ffmpeg, inputs[index]) : Promise.resolve(false)));
   const filters: string[] = ['[0:v]format=rgba[base0]'];
   let base = 'base0';
   let inputIndex = 1;
@@ -93,6 +103,18 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${effect},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba,setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
     filters.push(`[${base}][${label}]overlay=0:0:eof_action=pass:enable='between(t,${clip.start},${clipEnd})'[${out}]`);
     base = out; videoCount++;
+    if (!clip.muted && inputAudio[inputIndex - 1]) {
+     const audioLabel = 'a' + audioLabels.length;
+     const audioSpeed = Math.max(.25, Math.min(4, clip.speed || 1));
+     const audioTempo: number[] = [];
+     let audioRemaining = audioSpeed;
+     while (audioRemaining > 2) { audioTempo.push(2); audioRemaining /= 2; }
+     while (audioRemaining < .5) { audioTempo.push(.5); audioRemaining /= .5; }
+     audioTempo.push(audioRemaining);
+     const audioDelay = Math.max(0, Math.round(clip.start * 1000));
+     filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${audioTempo.map(v => 'atempo=' + v).join(',')},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${audioDelay}|${audioDelay}[${audioLabel}]`);
+     audioLabels.push('[' + audioLabel + ']');
+    }
    } else {
     const label = 'a' + audioLabels.length;
     const speed = Math.max(.25, Math.min(4, clip.speed || 1));
@@ -126,7 +148,6 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
   args.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(fps));
   if (audioLabels.length) args.push('-c:a', 'aac', '-b:a', '192k');
   args.push('-movflags', '+faststart', '-t', String(end), result.filePath);
-  const ffmpeg = app.isPackaged ? path.join(process.resourcesPath, 'ffmpeg', 'ffmpeg.exe') : (require('ffmpeg-static') as string);
   await runFfmpeg(ffmpeg, args, win, temp);
   win.webContents.send('export:progress', end);
   return { canceled: false, filePath: result.filePath };
