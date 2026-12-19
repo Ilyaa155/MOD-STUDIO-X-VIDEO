@@ -1,1 +1,41 @@
-# MOD-STUDIO-X-VIDEO
+# MOD STUDIO X VIDEO
+
+Desktop video editor built with Electron, React, TypeScript and Vite.
+
+## Current capabilities
+
+- Import video and audio files into a project.
+- Multiple independent video and audio tracks.
+- Timeline clip positioning, drag-and-drop between compatible tracks, edge trimming, split, snapping and ripple delete.
+- Undo/redo for timeline edits and keyboard shortcuts.
+- Sequential video preview synchronized to the timeline playhead.
+- Voiceover recording while watching the video, with pause/resume and separate audio clips.
+- Per-clip playback speed, volume and mute; track mute.
+- Text overlays with timed visibility.
+- Preview color effects: monochrome, warm tone and vivid saturation.
+- Fade-in/fade-out transitions on video and audio clips.
+- Circle and rounded preview masks.
+- Native project save/open using `.msxv` files.
+- MP4 export through bundled FFmpeg, with selectable 720p, Full HD, 2K and 4K output and 24/30/60 FPS.
+- Export mixes audio from video sources and separate audio/voiceover clips.
+
+## Build
+
+Requirements: Node.js 20+ and Windows for the installer build.
+
+```bash
+npm install
+npm run dev:electron
+npm run build
+```
+
+The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it as the `MOD-STUDIO-X-VIDEO-Windows` artifact.
+
+## Current limitations
+
+- The preview displays one active video clip at a time; multi-track compositing is performed by the FFmpeg export engine.
+- Circle/rounded masks currently affect preview only and are not burned into the exported file.
+- Text overlays and the listed color/fade effects are exported; advanced keyframes, motion tracking, chroma key, nested sequences and professional mask controls are not implemented yet.
+- MOD AI is intentionally marked unavailable until a real AI provider is configured.
+- Project files currently store absolute media paths for imported files. Keep source media in place when reopening a project on another computer.
+- Export is MP4/H.264 with AAC audio. Other container/codec presets are not yet exposed.
