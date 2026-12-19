@@ -22,7 +22,7 @@ jobs:
         run: npm install
       - name: Verify bundled FFmpeg capabilities
         run: |
-          node -e "const cp=require('node:child_process'); const ff=require('ffmpeg-static'); const run=args=>{const r=cp.spawnSync(ff,args,{encoding:'utf8'}); if(r.status!==0) throw new Error(r.stderr); return (r.stdout||'')+(r.stderr||'')}; const filters=run(['-hide_banner','-filters']); const encoders=run(['-hide_banner','-encoders']); for(const name of ['drawtext','overlay','fade','afade','amix','chromakey','deshake']) if(!filters.includes(name)) throw new Error('Missing FFmpeg filter: '+name); for(const name of ['libx264','aac']) if(!encoders.includes(name)) throw new Error('Missing FFmpeg encoder: '+name);"
+          node -e "const cp=require('node:child_process'); const ff=require('ffmpeg-static'); const run=args=>{const r=cp.spawnSync(ff,args,{encoding:'utf8'}); if(r.status!==0) throw new Error(r.stderr); return (r.stdout||'')+(r.stderr||'')}; const filters=run(['-hide_banner','-filters']); const encoders=run(['-hide_banner','-encoders']); for(const name of ['drawtext','overlay','fade','afade','amix','chromakey','deshake','lut3d']) if(!filters.includes(name)) throw new Error('Missing FFmpeg filter: '+name); for(const name of ['libx264','aac']) if(!encoders.includes(name)) throw new Error('Missing FFmpeg encoder: '+name);"
       - name: Build Windows installer
         run: npm run build
       - name: Upload installer
