@@ -30,8 +30,8 @@ ipcMain.handle('project:open', async () => {
  return { canceled: false, filePath: result.filePaths[0], content: await fs.readFile(result.filePaths[0], 'utf8') };
 });
 
-const runFfmpeg = (binary: string, args: string[], win: BrowserWindow) => new Promise<void>((resolve, reject) => {
- const child = spawn(binary, args, { windowsHide: true });
+const runFfmpeg = (binary: string, args: string[], win: BrowserWindow, cwd?: string) => new Promise<void>((resolve, reject) => {
+ const child = spawn(binary, args, { windowsHide: true, cwd });
  let stderr = '';
  child.stderr.on('data', chunk => {
   const line = String(chunk);
