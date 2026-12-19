@@ -10,7 +10,8 @@ type ExportClip = {
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
  sourcePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid';
 };
-type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string };\ntype ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number };
+type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string };
+type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number };
 
 const createWindow = () => {
  const win = new BrowserWindow({ width: 1500, height: 940, minWidth: 1100, minHeight: 720, backgroundColor: '#090b12', title: 'MOD STUDIO X VIDEO', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
