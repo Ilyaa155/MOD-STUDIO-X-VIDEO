@@ -12,6 +12,7 @@ Desktop video editor built with Electron, React, TypeScript and Vite.
 - Voiceover recording while watching the video, with pause/resume and separate audio clips.
 - Per-clip playback speed, volume and mute; track volume and mute.
 - Text overlays with timed visibility.
+- Import and export timed subtitles in SubRip (`.srt`) format; imported subtitle cues become editable text overlays.
 - Preview color effects: monochrome, warm tone and vivid saturation.
 - Fade-in/fade-out transitions on video and audio clips.
 - Circle and rounded preview masks.
