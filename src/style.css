@@ -4,3 +4,5 @@
 .recordControls{display:flex;gap:7px}.recordControls button{padding:8px 11px;border-radius:7px;font-size:10px;font-weight:600}.volumeControls{width:min(100%,780px);margin:8px auto 0;display:flex;gap:20px;flex-wrap:wrap}.volumeControls label{display:flex;align-items:center;gap:8px;color:#9298b0;font-size:9px}.volumeControls input{width:92px;accent-color:#9276ff;height:3px}
 
 .timelineTools button:disabled{opacity:.35;cursor:not-allowed}.clip{cursor:pointer}.clip.selectedClip{outline:2px solid #e6dcff;outline-offset:1px;filter:brightness(1.2)}
+
+.trimHandle{position:absolute;top:0;bottom:0;width:7px;background:#d7caff88;cursor:ew-resize;z-index:2;opacity:.0}.clip:hover .trimHandle,.clip.selectedClip .trimHandle{opacity:.9}.trimLeft{left:0;border-radius:6px 0 0 6px}.trimRight{right:0;border-radius:0 6px 6px 0}.clip{position:relative;user-select:none}.trackContent{min-width:0}
