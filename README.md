@@ -42,3 +42,15 @@ The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it
 - MOD AI is intentionally marked unavailable until a real AI provider is configured.
 - Project files currently store absolute media paths for imported files. Keep source media in place when reopening a project on another computer.
 - Export is MP4/H.264 with AAC audio. Other container/codec presets are not yet exposed.
+
+
+## Advanced editing tools
+
+- Animated transform keyframes for video clips: position, scale, and opacity, with interpolation in preview and MP4 export.
+- Import `.cube` 3D LUT files and apply them to selected clips during MP4 export.
+- Timeline markers with correction notes, restored with autosave and project files.
+- Replace/relink an imported media file without rebuilding the timeline.
+- Starter title templates for intro, Shorts, and cinematic projects.
+- Separate voiceover takes are added as independent clips on the audio timeline.
+
+Automatic object recognition/tracking and provider-backed AI features are not enabled; the animation panel supports manual motion keyframes.
