@@ -16,3 +16,5 @@
 .trackContent .clip{flex-shrink:0}.timeline{overflow:auto}
 
 .previewLayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;pointer-events:none}
+
+.subtitleActions{display:flex;gap:8px;flex-wrap:wrap}.subtitleActions button{background:#272b42;border:1px solid #414765;color:#dcdcf2;border-radius:7px;padding:9px 10px;font-size:10px}.subtitleActions button:disabled{opacity:.4;cursor:not-allowed}
