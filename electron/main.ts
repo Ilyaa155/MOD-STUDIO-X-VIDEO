@@ -114,7 +114,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
    await fs.writeFile(titleFile, title.text, 'utf8');
    const color = /^#[0-9a-f]{6}$/i.test(title.color) ? '0x' + title.color.slice(1) : 'white';
    const nextBase = 'titlebase' + titleIndex;
-   filters.push(`[\${base}]drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':textfile='\${titleFileName}':fontsize=\${Math.max(12, Math.min(120, title.fontSize))}:fontcolor=\${color}:borderw=2:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,\${title.start},\${title.start + title.duration})'[\${nextBase}]`);
+   filters.push(`[${base}]drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':textfile='${titleFileName}':fontsize=${Math.max(12, Math.min(120, title.fontSize))}:fontcolor=${color}:borderw=2:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,${title.start},${title.start + title.duration})'[${nextBase}]`);
    base = nextBase;
   }
   filters.push(`[${base}]trim=duration=${end},setpts=PTS-STARTPTS[vout]`);
