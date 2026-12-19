@@ -116,7 +116,11 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
      while (audioRemaining < .5) { audioTempo.push(.5); audioRemaining /= .5; }
      audioTempo.push(audioRemaining);
      const audioDelay = Math.max(0, Math.round(clip.start * 1000));
-     filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${audioTempo.map(v => 'atempo=' + v).join(',')},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${audioDelay}|${audioDelay}[${audioLabel}]`);
+     const audioTimelineDuration = duration / audioSpeed;
+    const audioFadeIn = Math.max(0, Math.min(audioTimelineDuration, clip.fadeIn || 0));
+    const audioFadeOut = Math.max(0, Math.min(audioTimelineDuration, clip.fadeOut || 0));
+    const audioFades = (audioFadeIn ? `,afade=t=in:st=0:d=${audioFadeIn}` : '') + (audioFadeOut ? `,afade=t=out:st=${Math.max(0,audioTimelineDuration-audioFadeOut)}:d=${audioFadeOut}` : '');
+    filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${audioTempo.map(v => 'atempo=' + v).join(',')}${audioFades},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${audioDelay}|${audioDelay}[${audioLabel}]`);
      audioLabels.push('[' + audioLabel + ']');
     }
    } else {
@@ -129,7 +133,11 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     atempo.push(remaining);
     const tempo = atempo.map(v => 'atempo=' + v).join(',');
     const delay = Math.max(0, Math.round(clip.start * 1000));
-    filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${tempo},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${delay}|${delay}[${label}]`);
+    const audioTimelineDuration = duration / speed;
+    const audioFadeIn = Math.max(0, Math.min(audioTimelineDuration, clip.fadeIn || 0));
+    const audioFadeOut = Math.max(0, Math.min(audioTimelineDuration, clip.fadeOut || 0));
+    const audioFades = (audioFadeIn ? `,afade=t=in:st=0:d=${audioFadeIn}` : '') + (audioFadeOut ? `,afade=t=out:st=${Math.max(0,audioTimelineDuration-audioFadeOut)}:d=${audioFadeOut}` : '');
+    filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${tempo}${audioFades},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${delay}|${delay}[${label}]`);
     audioLabels.push('[' + label + ']');
    }
    inputIndex++;
