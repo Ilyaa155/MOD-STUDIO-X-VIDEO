@@ -14,3 +14,5 @@
 .exportSetting{background:#1b1e2c;border:1px solid #303449;color:#d8dbee;border-radius:7px;padding:8px 9px;font:inherit;font-size:10px;max-width:110px}.export:disabled{opacity:.55;cursor:wait}
 
 .trackContent .clip{flex-shrink:0}.timeline{overflow:auto}
+
+.previewLayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;pointer-events:none}
