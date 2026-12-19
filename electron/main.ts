@@ -127,7 +127,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const alphaExpr = motionExpression(frames,'opacity',1,localTime);
     const xExpr = motionExpression(frames,'x',0,'t');
     const yExpr = motionExpression(frames,'y',0,'t');
-    const motionFilters = frames.length ? `,scale=w='iw*${scaleExpr}':h='ih*${scaleExpr}':eval=frame,colorchannelmixer=aa='${alphaExpr}'` : '';
+    const motionFilters = frames.length ? `,scale=w='iw*${scaleExpr}':h='ih*${scaleExpr}':eval=frame,lut=a='val*${alphaExpr}':eval=frame` : '';
     const lutFile = clip.lutPath ? clip.lutPath.replace(/\\/g, '/').replace(':', '\\:').replace(/'/g, "\\'") : '';
     const lut = lutFile ? `,lut3d=file='${lutFile}'` : '';
     const chroma = clip.chromaKey ? ',chromakey=0x00FF00:0.15:0.08' : '';
