@@ -10,7 +10,7 @@ Desktop video editor built with Electron, React, TypeScript and Vite.
 - Undo/redo for timeline edits and keyboard shortcuts.
 - Sequential video preview synchronized to the timeline playhead.
 - Voiceover recording while watching the video, with pause/resume and separate audio clips.
-- Per-clip playback speed and volume; track mute.
+- Per-clip playback speed, volume and mute; track volume and mute.
 - Text overlays with timed visibility.
 - Preview color effects: monochrome, warm tone and vivid saturation.
 - Fade-in/fade-out transitions on video and audio clips.
