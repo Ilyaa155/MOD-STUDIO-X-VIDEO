@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 type ExportClip = {
  id: string; kind: 'video' | 'audio'; name: string; start: number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
- sourcePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; brightness?:number; contrast?:number; saturation?:number;
+ sourcePath?: string; dataUrl?: string; lutPath?:string; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; brightness?:number; contrast?:number; saturation?:number;
 };
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
 type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number };
@@ -109,9 +109,11 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const saturation = Math.max(0, Math.min(2, clip.saturation ?? 1));
     const colorAdjust = (brightness !== 0 || contrast !== 1 || saturation !== 1) ? `,eq=brightness=${brightness}:contrast=${contrast}:saturation=${saturation}` : '';
     const effect = presetEffect + colorAdjust;
+    const lutFile = clip.lutPath ? clip.lutPath.replace(/\\/g, '/').replace(':', '\\:').replace(/'/g, "\\'") : '';
+    const lut = lutFile ? `,lut3d=file='${lutFile}'` : '';
     const chroma = clip.chromaKey ? ',chromakey=0x00FF00:0.15:0.08' : '';
     const stabilization = clip.stabilize ? ',deshake' : '';
-    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${fades}${effect}${stabilization}${chroma},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba,setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
+    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${fades}${effect}${lut}${stabilization}${chroma},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba,setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
     filters.push(`[${base}][${label}]overlay=0:0:eof_action=pass:enable='between(t,${clip.start},${clipEnd})'[${out}]`);
     base = out; videoCount++;
     if (!clip.muted && inputAudio[inputIndex - 1]) {
