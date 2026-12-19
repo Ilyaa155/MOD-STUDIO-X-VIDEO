@@ -10,7 +10,7 @@ type ExportClip = {
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
  sourcePath?: string; dataUrl?: string; effect?: 'none'|'mono'|'warm'|'vivid';
 };
-type ExportRequest = { clips: ExportClip[]; width: number; height: number; fps: number };
+type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string };\ntype ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number };
 
 const createWindow = () => {
  const win = new BrowserWindow({ width: 1500, height: 940, minWidth: 1100, minHeight: 720, backgroundColor: '#090b12', title: 'MOD STUDIO X VIDEO', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
@@ -105,6 +105,17 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     audioLabels.push('[' + label + ']');
    }
    inputIndex++;
+  }
+  let titleIndex = 0;
+  for (const title of (request.textOverlays || [])) {
+   if (!title.text?.trim() || title.duration <= 0) continue;
+   const titleFile = path.join(temp, 'title-' + titleIndex++ + '.txt');
+   await fs.writeFile(titleFile, title.text, 'utf8');
+   const escapedTextPath = titleFile.replace(/\\\\/g, '/').replace(':', '\\\\:').replace(/'/g, "\\\\'");
+   const color = /^#[0-9a-f]{6}$/i.test(title.color) ? '0x' + title.color.slice(1) : 'white';
+   const nextBase = 'titlebase' + titleIndex;
+   filters.push(`[${base}]drawtext=fontfile='C\\\\:/Windows/Fonts/arial.ttf':textfile='${escapedTextPath}':fontsize=${Math.max(12, Math.min(120, title.fontSize))}:fontcolor=${color}:borderw=2:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,${title.start},${title.start + title.duration})'[${nextBase}]`);
+   base = nextBase;
   }
   filters.push(`[${base}]trim=duration=${end},setpts=PTS-STARTPTS[vout]`);
   if (audioLabels.length) filters.push(`${audioLabels.join('')}amix=inputs=${audioLabels.length}:duration=longest:normalize=0,atrim=duration=${end}[aout]`);
