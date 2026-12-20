@@ -12,7 +12,9 @@ type ExportClip = {
 };
 type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
-type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number; format?: 'mp4'|'mov' };
+type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number; format?: 'mp4'|'mov'; duckMusic?:boolean };
+
+const getDuckExpression=(clip:ExportClip,all:ExportClip[],enabled:boolean)=>{if(!enabled||clip.kind!=='audio'||clip.name.startsWith('Озвучка'))return '';const windows=all.filter(v=>v.kind==='audio'&&v.name.startsWith('Озвучка')&&!v.muted).map(v=>{const start=Math.max(0,(v.start-clip.start)-0.12);const end=Math.max(0,(v.start+(v.sourceOut-v.sourceIn)/Math.max(.01,v.speed)-clip.start)+0.35);return end>start?`between(t,${start.toFixed(3)},${end.toFixed(3)})`:'';}).filter(Boolean);return windows.length?`if(${windows.join('+')},0.28,1)`:'';};
 
 const motionExpression = (frames:ExportKeyframe[], key:'x'|'y'|'scale'|'opacity', fallback:number, timeExpr:string) => {
  if (!frames.length) return String(fallback);
@@ -158,7 +160,8 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const audioFadeIn = Math.max(0, Math.min(audioTimelineDuration, clip.fadeIn || 0));
     const audioFadeOut = Math.max(0, Math.min(audioTimelineDuration, clip.fadeOut || 0));
     const audioFades = (audioFadeIn ? `,afade=t=in:st=0:d=${audioFadeIn}` : '') + (audioFadeOut ? `,afade=t=out:st=${Math.max(0,audioTimelineDuration-audioFadeOut)}:d=${audioFadeOut}` : '');
-    const tone=`${clip.audioBass?`,equalizer=f=100:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioBass))}`:''}${clip.audioTreble?`,equalizer=f=8000:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioTreble))}`:''}${clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':''}${clip.noiseReduction?',afftdn=nf=-25':''}`;
+    const duck=getDuckExpression(clip,eligible,Boolean(request.duckMusic));
+    const tone=`${clip.audioBass?`,equalizer=f=100:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioBass))}`:''}${clip.audioTreble?`,equalizer=f=8000:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioTreble))}`:''}${clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':''}${clip.noiseReduction?',afftdn=nf=-25':''}${duck?`,volume='${duck}'`:''}`;
     filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${audioTempo.map(v => 'atempo=' + v).join(',')}${audioFades}${tone},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${audioDelay}|${audioDelay}[${audioLabel}]`);
      audioLabels.push('[' + audioLabel + ']');
     }
@@ -234,7 +237,8 @@ ipcMain.handle('export:audio', async (event, request: ExportRequest) => {
   for(let i=0;i<eligible.length;i++){const clip=eligible[i];if(clip.kind==='video'&&!(await probeHasAudio(ffmpeg,inputs[i])))continue;
    const duration=clip.sourceOut-clip.sourceIn;const speed=Math.max(.25,Math.min(4,clip.speed||1));const tempo:number[]=[];let remaining=speed;while(remaining>2){tempo.push(2);remaining/=2;}while(remaining<.5){tempo.push(.5);remaining/=.5;}tempo.push(remaining);
    const total=duration/speed;const fi=Math.max(0,Math.min(total,clip.fadeIn||0));const fo=Math.max(0,Math.min(total,clip.fadeOut||0));const fades=(fi?',afade=t=in:st=0:d='+fi:'')+(fo?',afade=t=out:st='+Math.max(0,total-fo)+':d='+fo:'');
-   const tone=(clip.audioBass?',equalizer=f=100:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioBass)):'')+(clip.audioTreble?',equalizer=f=8000:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioTreble)):'')+(clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':'')+(clip.noiseReduction?',afftdn=nf=-25':'');
+   const duck=getDuckExpression(clip,eligible,Boolean(request.duckMusic));
+   const tone=(clip.audioBass?',equalizer=f=100:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioBass)):'')+(clip.audioTreble?',equalizer=f=8000:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioTreble)):'')+(clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':'')+(clip.noiseReduction?',afftdn=nf=-25':'')+(duck?',volume=\''+duck+'\'':'');
    const label='audio'+labels.length;const delay=Math.max(0,Math.round(clip.start*1000));
    filters.push('['+i+':a]atrim=start='+clip.sourceIn+':duration='+duration+',asetpts=PTS-STARTPTS,'+tempo.map(v=>'atempo='+v).join(',')+fades+tone+',volume='+Math.max(0,Math.min(2,clip.volume??1))+',adelay='+delay+'|'+delay+'['+label+']');labels.push('['+label+']');
   }

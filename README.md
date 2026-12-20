@@ -92,3 +92,8 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 - Новые инструменты требуют проверки на реальных исходниках после сборки; nested sequences, AI/CV tracking и редактируемые кривые анимации остаются отдельными крупными задачами.
 
 - Workspace presets: standard, expanded preview, and expanded media library; the media bin has All/Video/Audio folder filters and filename search.
+
+
+## Audio workflow additions
+- Audio waveform overview for the selected audio clip, decoded locally in the editor when the browser can read the source media.
+- Optional automatic music ducking: during export, non-voiceover audio clips are reduced to 28% while clips named as voiceover are active, with a short lead-in and tail. Toggle it in the Sound panel. This is an export mix feature, not live monitoring.
