@@ -58,3 +58,8 @@ The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it
 - Separate voiceover takes are added as independent clips on the audio timeline.
 
 Automatic object recognition/tracking and provider-backed AI features are not enabled; the animation panel supports manual motion keyframes.
+
+## Project formats and templates
+- Choose 16:9, 9:16 (Shorts/Reels), 1:1, 4:5, or 4:3 output aspect ratios; the preview follows the selected format.
+- Project aspect ratio is saved in project files, autosave, and version history.
+- Starter project templates add timed title sequences and timeline markers for YouTube, Shorts/Reels, square posts, and social stories.
