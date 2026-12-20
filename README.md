@@ -132,3 +132,9 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 ## Overlap transitions and media folders
 - The transition panel applies Cross Dissolve, Wipe, Slide, and Zoom to exactly two selected video clips by creating a real timeline overlap. Dissolve uses alpha fades; Wipe uses a time-varying alpha matte; Slide animates the incoming layer; Zoom scales the incoming layer during its transition.
 - User-created media-bin folders can be created and assigned to individual imported assets. Folder definitions persist locally and each clip's assigned folder is stored in project/autosave data.
+
+
+### MOD AI integration
+- Whisper speech recognition can generate timeline subtitles from the selected clip.
+- The MOD AI editing assistant can inspect a compact project timeline summary and answer editing questions.
+- Requires a user-provided OpenAI API key. The desktop app stores the key encrypted using Electron `safeStorage`; API usage is billed by the provider separately.
