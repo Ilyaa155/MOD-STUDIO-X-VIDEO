@@ -10,7 +10,7 @@ type ExportClip = {
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
  sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; audioBass?:number; audioTreble?:number; audioCompression?:boolean; noiseReduction?:boolean; noiseReductionLevel?:number; effect?: 'none'|'mono'|'warm'|'vivid'|'cinematic'|'vintage'|'softBlur'|'sharpen'|'night'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; chromaColor?:string; chromaSimilarity?:number; chromaBlend?:number; audioLimiter?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'|'ellipse'|'leftHalf'|'rightHalf'|'topHalf'|'bottomHalf'|'diamond'|'triangle'|'star'; brightness?:number; contrast?:number; saturation?:number;
 };
-type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number;ease?:'linear'|'easeIn'|'easeOut'|'easeInOut'|'bezier';bezier?:{x1:number;y1:number;x2:number;y2:number}};
+type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number;ease?:'linear'|'easeIn'|'easeOut'|'easeInOut'|'bezier';bezier?:{x1:number;y1:number;x2:number;y2:number};channelCurves?:Partial<Record<'x'|'y'|'scale'|'opacity',{ease:'linear'|'easeIn'|'easeOut'|'easeInOut'|'bezier';bezier?:{x1:number;y1:number;x2:number;y2:number}}>>};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
 type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number; format?: 'mp4'|'mov'; duckMusic?:boolean; transparentBackground?:boolean };
 
@@ -26,7 +26,8 @@ const motionExpression = (frames:ExportKeyframe[], key:'x'|'y'|'scale'|'opacity'
  for (let i=sorted.length-2;i>=0;i--) {
   const a=sorted[i], b=sorted[i+1], span=Math.max(.001,b.time-a.time);
   const p=`((${timeExpr}-${a.time})/${span})`;
-  const eased=a.ease==='easeIn'?`pow(${p},2)`:a.ease==='easeOut'?`(1-pow(1-${p},2))`:a.ease==='easeInOut'?`if(lt(${p},0.5),2*pow(${p},2),1-pow(-2*${p}+2,2)/2)`:a.ease==='bezier'?bezierExpression(p,a.bezier||{}):p;
+  const curve=a.channelCurves?.[key]||{ease:a.ease,bezier:a.bezier};
+  const eased=curve.ease==='easeIn'?`pow(${p},2)`:curve.ease==='easeOut'?`(1-pow(1-${p},2))`:curve.ease==='easeInOut'?`if(lt(${p},0.5),2*pow(${p},2),1-pow(-2*${p}+2,2)/2)`:curve.ease==='bezier'?bezierExpression(p,curve.bezier||{}):p;
   expr = `if(lt(${timeExpr},${b.time}),${a[key]}+(${b[key]}-${a[key]})*${eased},${expr})`;
  }
  return `if(lt(${timeExpr},${sorted[0].time}),${sorted[0][key]},${expr})`;
