@@ -59,3 +59,5 @@
 .aiResponse{white-space:pre-wrap;line-height:1.55;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel);max-height:320px;overflow:auto;margin-top:10px}.advancedCard textarea{width:100%;resize:vertical;min-height:76px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}
 
 .bezierCurvePreview{width:100%;height:110px;overflow:visible;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px}.bezierGuide{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;fill:none}.bezierCurve{stroke:var(--accent);stroke-width:2.5;fill:none}.bezierCurvePreview circle{fill:var(--accent)}
+
+.workspaceResizeControls{display:grid;gap:8px;padding:0 10px 12px;border-bottom:1px solid #242738;margin-bottom:8px}.workspaceResizeControls label{display:grid;grid-template-columns:1fr auto;gap:5px;color:#858ba5;font-size:9px}.workspaceResizeControls label b{color:#b9bde0;font-variant-numeric:tabular-nums}.workspaceResizeControls input{grid-column:1/-1;width:100%;accent-color:#9276ff;height:3px}.workspace{min-width:900px}
