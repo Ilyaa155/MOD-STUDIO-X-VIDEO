@@ -105,3 +105,10 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 - Select existing keyframes from a visual keyframe strip and edit their timeline time, X/Y position, scale, opacity and easing curve.
 - Update an existing keyframe in place, move it in time, create additional frames, or remove selected frames.
 - This is a manual keyframe editor; automatic object tracking still requires a CV model and is not claimed as implemented.
+
+
+## Advanced masks, chroma key and audio safety
+- Added top/bottom half, diamond, triangle and star alpha masks alongside circle, ellipse and rounded masks.
+- Chroma key now supports a chosen key color, similarity and edge blend settings in the FFmpeg export pipeline.
+- Added an optional audio peak limiter to video and WAV export processing.
+- Mask preview is available in the editor; chroma key quality is evaluated in exported output rather than represented as a fake real-time preview.
