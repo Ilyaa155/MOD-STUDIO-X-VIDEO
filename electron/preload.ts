@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { pathToFileURL } from 'node:url';
 contextBridge.exposeInMainWorld('modApi', {
  checkMediaPaths: (paths: string[]) => ipcRenderer.invoke('media:check-paths', paths),
+ relinkMissingMedia: (paths: string[]) => ipcRenderer.invoke('media:relink-missing', paths),
  saveProject: (content: string) => ipcRenderer.invoke('project:save', content),
  openProject: () => ipcRenderer.invoke('project:open'),
  exportVideo: (request: unknown) => ipcRenderer.invoke('export:video', request),
