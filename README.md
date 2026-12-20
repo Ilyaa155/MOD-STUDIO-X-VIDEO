@@ -37,15 +37,16 @@ npm run build
 
 The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it as the `MOD-STUDIO-X-VIDEO-Windows` artifact.
 
-## Current limitations
+## Current limitations and verification notes
 
-- The preview composites overlapping video clips from multiple tracks and synchronizes their playback to the timeline.
-- Circle and rounded masks are rendered with transparent edges in MP4 export.
-- Automatic project history keeps up to eight recent editing snapshots; voiceover retakes can replace the selected take from the playhead.
-- Chroma Key (green-screen removal) and FFmpeg deshake stabilization are available per clip during export. Advanced keyframes, motion tracking, nested sequences and professional mask controls are not implemented yet.
-- MOD AI is intentionally marked unavailable until a real AI provider is configured.
-- Project files currently store absolute media paths for imported files. Keep source media in place when reopening a project on another computer.
-- Video export is MP4/H.264 with AAC audio; a separate PCM WAV audio export is also available. Other video container/codec presets are not yet exposed.
+- The preview composites overlapping video clips from multiple tracks and synchronizes playback to the timeline.
+- Nested sequences are supported in the project model, preview and export expansion. Deeply nested projects and complex mixed-track timing still need real-project testing.
+- Voiceover recording supports recording while watching the preview, pause/resume, independent takes, replacing a selected take from the playhead, per-clip volume and correction comments.
+- Motion tracking is a local frame-template matcher that creates manual motion keyframes. It is not semantic object recognition and can drift when the subject changes appearance, becomes occluded, or leaves the search area.
+- MOD AI provides Whisper transcription and a project-aware editing assistant after the user configures their own OpenAI API key. Provider usage may incur separate charges.
+- Export includes MP4/MOV options and a ProRes 4444 alpha mode. Alpha, overlap transitions, complex masks and Bézier filter expressions should be checked with representative source footage before relying on them in a final production.
+- Project files store absolute media paths. Keep source media available when reopening a project on another computer; missing-media relinking skips ambiguous duplicate filenames rather than guessing.
+- The build pipeline verifies TypeScript compilation, Vite bundling and Windows installer packaging. It does not replace hands-on playback and export testing in the installed Windows application.
 
 
 ## Advanced editing tools
