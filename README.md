@@ -127,3 +127,8 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 
 ## Remaining advanced systems
 - Nested sequences, model-backed automatic object tracking, provider-backed AI editing/transcription, full matte spill suppression, and true multi-track transition presets are not claimed as complete in this build. They require additional project/render pipeline work or an explicitly configured model provider.
+
+
+## Overlap transitions and media folders
+- The transition panel applies Cross Dissolve, Wipe, Slide, and Zoom to exactly two selected video clips by creating a real timeline overlap. Dissolve uses alpha fades; Wipe uses a time-varying alpha matte; Slide animates the incoming layer; Zoom scales the incoming layer during its transition.
+- User-created media-bin folders can be created and assigned to individual imported assets. Folder definitions persist locally and each clip's assigned folder is stored in project/autosave data.
