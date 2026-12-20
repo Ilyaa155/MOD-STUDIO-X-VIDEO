@@ -34,6 +34,7 @@ const createWindow = () => {
 ipcMain.handle('project:save', async (_event, content: string) => {
  const result = await dialog.showSaveDialog({ title: 'Сохранить проект MOD STUDIO X VIDEO', defaultPath: 'Мой проект.msxv', filters: [{ name: 'Проект MOD STUDIO X VIDEO', extensions: ['msxv', 'json'] }] });
  if (result.canceled || !result.filePath) return { canceled: true };
+ try { await fs.access(result.filePath); await fs.copyFile(result.filePath, result.filePath+'.bak'); } catch { /* first save: no backup exists */ }
  await fs.writeFile(result.filePath, content, 'utf8');
  return { canceled: false, filePath: result.filePath };
 });

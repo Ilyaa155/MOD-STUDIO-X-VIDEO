@@ -77,3 +77,7 @@ Automatic object recognition/tracking and provider-backed AI features are not en
 - Автовыравнивание выбранных клипов подряд без промежутков.
 - Полноэкранный режим предпросмотра.
 - Дополнительный контейнер экспорта MOV (H.264/AAC); MP4 остаётся форматом по умолчанию.
+
+- Per-clip audio export processing: bass/treble EQ, compressor and FFmpeg noise reduction.
+- Video export can be saved as MP4 or MOV.
+- Saving over an existing project creates a neighboring `.bak` copy first.
