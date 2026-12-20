@@ -33,3 +33,5 @@
 .clip.groupedClip{border-style:dashed;border-width:2px}.clip.selectedClip{outline:2px solid #b8a5ff;outline-offset:1px;filter:brightness(1.12)}
 
 .mediaSearch{width:100%;margin-top:12px;background:#171a29;border:1px solid #343950;border-radius:7px;padding:10px;color:#f2f2fa;font:inherit;font-size:10px}.previewHeadActions{display:flex;align-items:center;gap:10px}.previewHeadActions .ghost{padding:7px 10px;font-size:10px}
+
+.effectTools .advancedCard label{display:flex;flex-direction:column;gap:6px}.effectTools .advancedCard input[type=range]{width:100%;accent-color:#9276ff}.mediaSearch:focus{outline:1px solid #9276ff;border-color:#9276ff}

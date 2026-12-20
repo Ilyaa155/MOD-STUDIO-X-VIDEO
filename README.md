@@ -81,3 +81,5 @@ Automatic object recognition/tracking and provider-backed AI features are not en
 - Per-clip audio export processing: bass/treble EQ, compressor and FFmpeg noise reduction.
 - Video export can be saved as MP4 or MOV.
 - Saving over an existing project creates a neighboring `.bak` copy first.
+
+Audio EQ, compressor and noise-reduction switches are per-clip export filters. They are not live monitoring effects. Automatic CV object tracking, nested sequences, editable Bézier animation curves, true export queue, transparent video output, AI transcription, and AI-assisted editing still require additional implementation and/or external model integration; they are not claimed as completed in this release.
