@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 type ExportClip = {
  id: string; kind: 'video' | 'audio'; name: string; start: number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
- sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; brightness?:number; contrast?:number; saturation?:number;
+ sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'; brightness?:number; contrast?:number; saturation?:number;
 };
 type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
@@ -132,7 +132,8 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const lut = lutFile ? `,lut3d=file='${lutFile}'` : '';
     const chroma = clip.chromaKey ? ',chromakey=0x00FF00:0.15:0.08' : '';
     const stabilization = clip.stabilize ? ',deshake' : '';
-    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${fades}${effect}${lut}${stabilization}${chroma},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba${motionFilters},setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
+    const maskFilter = clip.mask === 'circle' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow(X-W/2,2)+pow(Y-H/2,2),pow(min(W,H)*0.48,2)),alpha(X,Y),0)'" : clip.mask === 'rounded' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(gt(abs(X-W/2),W/2-min(W,H)*0.12)*gt(abs(Y-H/2),H/2-min(W,H)*0.12),if(lte(pow(abs(X-W/2)-(W/2-min(W,H)*0.12),2)+pow(abs(Y-H/2)-(H/2-min(W,H)*0.12),2),pow(min(W,H)*0.12,2)),alpha(X,Y),0),alpha(X,Y))'" : '';
+    filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${fades}${effect}${lut}${stabilization}${chroma},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba${maskFilter}${motionFilters},setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
     const overlayX = frames.length ? `(W-w)/2+${xExpr}` : '0';
     const overlayY = frames.length ? `(H-h)/2+${yExpr}` : '0';
     filters.push(`[${base}][${label}]overlay=x='${overlayX}':y='${overlayY}':eof_action=pass:enable='between(t,${clip.start},${clipEnd})'[${out}]`);
