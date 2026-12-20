@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
 type ExportClip = {
- id: string; kind: 'video' | 'audio'; name: string; start: number; transitionIn?:'dissolve'|'wipe'|'slide'|'zoom'; transitionDuration?:number;
+ id: string; kind: 'video' | 'audio'; isImage?:boolean; name: string; start: number; transitionIn?:'dissolve'|'wipe'|'slide'|'zoom'; transitionDuration?:number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
  sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; audioBass?:number; audioTreble?:number; audioCompression?:boolean; noiseReduction?:boolean; noiseReductionLevel?:number; aiDenoiseEnabled?:boolean; aiDenoiseModelPath?:string; effect?: 'none'|'mono'|'warm'|'vivid'|'cinematic'|'vintage'|'softBlur'|'sharpen'|'night'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; chromaColor?:string; chromaSimilarity?:number; chromaBlend?:number; audioLimiter?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'|'ellipse'|'leftHalf'|'rightHalf'|'topHalf'|'bottomHalf'|'diamond'|'triangle'|'star'; brightness?:number; contrast?:number; saturation?:number;
 };
@@ -141,8 +141,8 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
   const eligible = clips.filter(c => !(c.muted && c.kind === 'audio'));
   const ffmpeg = app.isPackaged ? path.join(process.resourcesPath, 'ffmpeg', 'ffmpeg.exe') : (require('ffmpeg-static') as string);
   const args: string[] = ['-y', '-f', 'lavfi', '-i', `color=c=${transparentBackground?'black@0.0':'black'}:s=${width}x${height}:r=${fps}:d=${end}`];
-  for (const file of inputs) args.push('-i', file);
-  const inputAudio = await Promise.all(eligible.map((clip, index) => clip.kind === 'video' && !clip.muted ? probeHasAudio(ffmpeg, inputs[index]) : Promise.resolve(false)));
+  for (let i=0;i<inputs.length;i++){const clip=eligible[i];if(clip?.isImage){const seconds=Math.max(.1,(clip.sourceOut-clip.sourceIn)/Math.max(.01,clip.speed));args.push('-loop','1','-framerate',String(fps),'-t',String(seconds),'-i',inputs[i]);}else args.push('-i',inputs[i]);}
+  const inputAudio = await Promise.all(eligible.map((clip, index) => clip.kind === 'video' && !clip.isImage && !clip.muted ? probeHasAudio(ffmpeg, inputs[index]) : Promise.resolve(false)));
   const filters: string[] = ['[0:v]format=rgba[base0]'];
   let base = 'base0';
   let inputIndex = 1;
