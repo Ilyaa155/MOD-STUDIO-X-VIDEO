@@ -203,5 +203,35 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
  }
 });
 
+ipcMain.handle('export:audio', async (event, request: ExportRequest) => {
+ const win=BrowserWindow.fromWebContents(event.sender); if(!win) throw new Error('Окно редактора недоступно');
+ const result=await dialog.showSaveDialog(win,{title:'Экспорт аудио',defaultPath:'MOD-STUDIO-X-VIDEO-Audio.wav',filters:[{name:'WAV Audio',extensions:['wav']}]});
+ if(result.canceled||!result.filePath)return {canceled:true};
+ const clips=Array.isArray(request?.clips)?request.clips:[];
+ const end=clips.reduce((n,c)=>Math.max(n,c.start+Math.max(0,(c.sourceOut-c.sourceIn)/Math.max(.01,c.speed))),0);
+ if(!Number.isFinite(end)||end<=0)throw new Error('На таймлайне нет аудиоматериала для экспорта.');
+ const temp=await fs.mkdtemp(path.join(os.tmpdir(),'mod-studio-audio-'));
+ try{
+  const eligible=clips.filter(c=>!c.muted&&c.sourceOut>c.sourceIn); const inputs:string[]=[];
+  for(const clip of eligible){
+   if(clip.sourcePath)inputs.push(clip.sourcePath);
+   else if(clip.dataUrl?.startsWith('data:')){const match=clip.dataUrl.match(/^data:([^;,]+)?;base64,(.+)$/s);if(!match)throw new Error('Не удалось прочитать медиафайл: '+clip.name);const mime=match[1]||'';const ext=mime.includes('wav')?'wav':mime.includes('mpeg')?'mp3':mime.includes('mp4')?'mp4':mime.includes('ogg')?'ogg':'webm';const file=path.join(temp,randomUUID()+'.'+ext);await fs.writeFile(file,Buffer.from(match[2],'base64'));inputs.push(file);}
+   else throw new Error('Нет доступного исходного файла: '+clip.name);
+  }
+  const ffmpeg=app.isPackaged?path.join(process.resourcesPath,'ffmpeg','ffmpeg.exe'):(require('ffmpeg-static') as string);
+  const args:string[]=['-y'];for(const file of inputs)args.push('-i',file);
+  const filters:string[]=[];const labels:string[]=[];
+  for(let i=0;i<eligible.length;i++){const clip=eligible[i];if(clip.kind==='video'&&!(await probeHasAudio(ffmpeg,inputs[i])))continue;
+   const duration=clip.sourceOut-clip.sourceIn;const speed=Math.max(.25,Math.min(4,clip.speed||1));const tempo:number[]=[];let remaining=speed;while(remaining>2){tempo.push(2);remaining/=2;}while(remaining<.5){tempo.push(.5);remaining/=.5;}tempo.push(remaining);
+   const total=duration/speed;const fi=Math.max(0,Math.min(total,clip.fadeIn||0));const fo=Math.max(0,Math.min(total,clip.fadeOut||0));const fades=(fi?',afade=t=in:st=0:d='+fi:'')+(fo?',afade=t=out:st='+Math.max(0,total-fo)+':d='+fo:'');
+   const label='audio'+labels.length;const delay=Math.max(0,Math.round(clip.start*1000));
+   filters.push('['+i+':a]atrim=start='+clip.sourceIn+':duration='+duration+',asetpts=PTS-STARTPTS,'+tempo.map(v=>'atempo='+v).join(',')+fades+',volume='+Math.max(0,Math.min(2,clip.volume??1))+',adelay='+delay+'|'+delay+'['+label+']');labels.push('['+label+']');
+  }
+  if(!labels.length)throw new Error('В выбранных клипах нет доступного звука.');
+  filters.push(labels.join('')+'amix=inputs='+labels.length+':duration=longest:normalize=0,atrim=duration='+end+'[aout]');
+  args.push('-filter_complex',filters.join(';'),'-map','[aout]','-c:a','pcm_s16le','-ar','48000','-ac','2','-t',String(end),result.filePath);
+  await runFfmpeg(ffmpeg,args,win,temp);win.webContents.send('export:progress',end);return {canceled:false,filePath:result.filePath};
+ }finally{await fs.rm(temp,{recursive:true,force:true});}
+});
 app.whenReady().then(() => { createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

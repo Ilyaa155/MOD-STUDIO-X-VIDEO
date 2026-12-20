@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('modApi', {
  saveProject: (content: string) => ipcRenderer.invoke('project:save', content),
  openProject: () => ipcRenderer.invoke('project:open'),
  exportVideo: (request: unknown) => ipcRenderer.invoke('export:video', request),
+ exportAudio: (request: unknown) => ipcRenderer.invoke('export:audio', request),
  onExportProgress: (callback: (seconds: number) => void) => {
   const listener = (_event: Electron.IpcRendererEvent, seconds: number) => callback(seconds);
   ipcRenderer.on('export:progress', listener);

@@ -22,6 +22,8 @@ Desktop video editor built with Electron, React, TypeScript and Vite.
 - Automatic local session snapshots with recovery of the latest autosaved project on desktop restart (media paths must remain available).
 - MP4 export through bundled FFmpeg, with selectable 720p, Full HD, 2K and 4K output and 24/30/60 FPS.
 - Export mixes audio from video sources and separate audio/voiceover clips.
+- Separate WAV audio export mixes enabled timeline audio and source-video sound, respecting timing, speed, volume, mute and fades.
+- Voiceover takes can carry correction comments saved with the project and shown on the timeline.
 
 ## Build
 
@@ -43,7 +45,7 @@ The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it
 - Chroma Key (green-screen removal) and FFmpeg deshake stabilization are available per clip during export. Advanced keyframes, motion tracking, nested sequences and professional mask controls are not implemented yet.
 - MOD AI is intentionally marked unavailable until a real AI provider is configured.
 - Project files currently store absolute media paths for imported files. Keep source media in place when reopening a project on another computer.
-- Export is MP4/H.264 with AAC audio. Other container/codec presets are not yet exposed.
+- Video export is MP4/H.264 with AAC audio; a separate PCM WAV audio export is also available. Other video container/codec presets are not yet exposed.
 
 
 ## Advanced editing tools
