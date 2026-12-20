@@ -112,3 +112,9 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 - Chroma key now supports a chosen key color, similarity and edge blend settings in the FFmpeg export pipeline.
 - Added an optional audio peak limiter to video and WAV export processing.
 - Mask preview is available in the editor; chroma key quality is evaluated in exported output rather than represented as a fake real-time preview.
+
+
+## Transition library and timeline distribution
+- Added selectable fade-in/fade-out transition presets and per-edge duration controls for the selected clip.
+- Added equal-gap distribution for multiple selected clips, alongside contiguous auto-alignment.
+- The transition library currently provides clip-edge fades; overlap-based transitions such as true cross-dissolve and wipe are still future work.
