@@ -99,3 +99,9 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 - Optional automatic music ducking: during export, non-voiceover audio clips are reduced to 28% while clips named as voiceover are active, with a short lead-in and tail. Toggle it in the Sound panel. This is an export mix feature, not live monitoring.
 
 - Optional transparent-background export to MOV using ProRes 4444 with an alpha channel; enable it in the export toolbar. This mode is larger than H.264 and is intended for compositing workflows.
+
+
+## Keyframe editing upgrade
+- Select existing keyframes from a visual keyframe strip and edit their timeline time, X/Y position, scale, opacity and easing curve.
+- Update an existing keyframe in place, move it in time, create additional frames, or remove selected frames.
+- This is a manual keyframe editor; automatic object tracking still requires a CV model and is not claimed as implemented.
