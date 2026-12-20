@@ -31,6 +31,11 @@ const createWindow = () => {
  return win;
 };
 
+ipcMain.handle('media:check-paths', async (_event, paths: string[]) => {
+ const list=Array.isArray(paths)?paths.filter(p=>typeof p==='string'&&p.length<4096):[];
+ return Promise.all(list.map(async filePath=>{try{await fs.access(filePath);return {path:filePath,exists:true};}catch{return {path:filePath,exists:false};}}));
+});
+
 ipcMain.handle('project:save', async (_event, content: string) => {
  const result = await dialog.showSaveDialog({ title: 'Сохранить проект MOD STUDIO X VIDEO', defaultPath: 'Мой проект.msxv', filters: [{ name: 'Проект MOD STUDIO X VIDEO', extensions: ['msxv', 'json'] }] });
  if (result.canceled || !result.filePath) return { canceled: true };
