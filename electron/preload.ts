@@ -7,6 +7,9 @@ contextBridge.exposeInMainWorld('modApi', {
  openProject: () => ipcRenderer.invoke('project:open'),
  exportVideo: (request: unknown) => ipcRenderer.invoke('export:video', request),
  exportAudio: (request: unknown) => ipcRenderer.invoke('export:audio', request),
+ aiSaveKey: (key: string) => ipcRenderer.invoke('ai:save-key', key),
+ aiTranscribe: (request: {sourcePath?:string;dataUrl?:string;sourceIn:number;sourceOut:number;name:string}) => ipcRenderer.invoke('ai:transcribe', request),
+ aiAsk: (request: {prompt:string;context:string}) => ipcRenderer.invoke('ai:ask', request),
  onExportProgress: (callback: (seconds: number) => void) => {
   const listener = (_event: Electron.IpcRendererEvent, seconds: number) => callback(seconds);
   ipcRenderer.on('export:progress', listener);
