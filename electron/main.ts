@@ -22,7 +22,9 @@ const motionExpression = (frames:ExportKeyframe[], key:'x'|'y'|'scale'|'opacity'
  let expr = String(sorted[sorted.length-1][key]);
  for (let i=sorted.length-2;i>=0;i--) {
   const a=sorted[i], b=sorted[i+1], span=Math.max(.001,b.time-a.time);
-  expr = `if(lt(${timeExpr},${b.time}),${a[key]}+(${b[key]}-${a[key]})*(${timeExpr}-${a.time})/${span},${expr})`;
+  const p=`((${timeExpr}-${a.time})/${span})`;
+  const eased=a.ease==='easeIn'?`pow(${p},2)`:a.ease==='easeOut'?`(1-pow(1-${p},2))`:a.ease==='easeInOut'?`if(lt(${p},0.5),2*pow(${p},2),1-pow(-2*${p}+2,2)/2)`:p;
+  expr = `if(lt(${timeExpr},${b.time}),${a[key]}+(${b[key]}-${a[key]})*${eased},${expr})`;
  }
  return `if(lt(${timeExpr},${sorted[0].time}),${sorted[0][key]},${expr})`;
 };
