@@ -138,3 +138,6 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 - Whisper speech recognition can generate timeline subtitles from the selected clip.
 - The MOD AI editing assistant can inspect a compact project timeline summary and answer editing questions.
 - Requires a user-provided OpenAI API key. The desktop app stores the key encrypted using Electron `safeStorage`; API usage is billed by the provider separately.
+
+- Transitions include an alpha dissolve that composites over the previous clip when timeline clips overlap.
+- Bezier animation now exposes all four cubic control coordinates (X1/Y1/X2/Y2), a curve preview, and matching FFmpeg export interpolation.

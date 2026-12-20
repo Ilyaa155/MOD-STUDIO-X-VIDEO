@@ -57,3 +57,5 @@
 .mediaFolderCreate{display:flex;gap:7px;margin:8px 0}.mediaFolderCreate input{min-width:0;flex:1;background:#101625;border:1px solid #293044;border-radius:8px;color:inherit;padding:8px}.mediaFolderCreate button{white-space:nowrap}.mediaFolders{display:flex;flex-wrap:wrap;gap:5px}
 
 .aiResponse{white-space:pre-wrap;line-height:1.55;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel);max-height:320px;overflow:auto;margin-top:10px}.advancedCard textarea{width:100%;resize:vertical;min-height:76px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}
+
+.bezierCurvePreview{width:100%;height:110px;overflow:visible;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px}.bezierGuide{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;fill:none}.bezierCurve{stroke:var(--accent);stroke-width:2.5;fill:none}.bezierCurvePreview circle{fill:var(--accent)}
