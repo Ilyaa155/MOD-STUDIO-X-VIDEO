@@ -40,12 +40,29 @@ const createWindow = () => {
 
 ipcMain.handle('media:relink-missing', async (_event, paths: string[]) => {
  const result=await dialog.showOpenDialog({title:'Выберите папку с исходными медиафайлами',properties:['openDirectory']});
- if(result.canceled||!result.filePaths[0])return {canceled:true,matches:[]};
- const root=result.filePaths[0];const wanted=new Map<string,string[]>();for(const oldPath of Array.isArray(paths)?paths:[]){if(typeof oldPath!=='string')continue;const key=path.basename(oldPath).toLowerCase();wanted.set(key,[...(wanted.get(key)||[]),oldPath]);}
- const found=new Map<string,string>();
- const walk=async(dir:string,depth:number):Promise<void>=>{if(depth>12||found.size>=wanted.size)return;let entries;try{entries=await fs.readdir(dir,{withFileTypes:true});}catch{return;}for(const entry of entries){const full=path.join(dir,entry.name);if(entry.isFile()){const key=entry.name.toLowerCase();if(wanted.has(key)&&!found.has(key))found.set(key,full);}else if(entry.isDirectory()&&!entry.name.startsWith('.')&&depth<12){await walk(full,depth+1);}}};
- await walk(root,0);const matches:{oldPath:string;newPath:string}[]=[];for(const [key,oldPaths] of wanted){const newPath=found.get(key);if(newPath)for(const oldPath of oldPaths)matches.push({oldPath,newPath});}
- return {canceled:false,matches};
+ if(result.canceled||!result.filePaths[0])return {canceled:true,matches:[],ambiguous:[]};
+ const root=result.filePaths[0];
+ const wanted=new Map<string,string[]>();
+ for(const oldPath of Array.isArray(paths)?paths:[]){if(typeof oldPath!=='string')continue;const key=path.basename(oldPath).toLowerCase();wanted.set(key,[...(wanted.get(key)||[]),oldPath]);}
+ const found=new Map<string,string[]>();
+ const walk=async(dir:string,depth:number):Promise<void>=>{
+  if(depth>12)return;
+  let entries;try{entries=await fs.readdir(dir,{withFileTypes:true});}catch{return;}
+  for(const entry of entries){
+   const full=path.join(dir,entry.name);
+   if(entry.isFile()){const key=entry.name.toLowerCase();if(wanted.has(key))found.set(key,[...(found.get(key)||[]),full]);}
+   else if(entry.isDirectory()&&!entry.name.startsWith('.')&&depth<12)await walk(full,depth+1);
+  }
+ };
+ await walk(root,0);
+ const matches:{oldPath:string;newPath:string}[]=[];
+ const ambiguous:string[]=[];
+ for(const [key,oldPaths] of wanted){
+  const candidates=found.get(key)||[];
+  if(candidates.length===1){for(const oldPath of oldPaths)matches.push({oldPath,newPath:candidates[0]});}
+  else if(candidates.length>1)ambiguous.push(path.basename(key));
+ }
+ return {canceled:false,matches,ambiguous};
 });
 
 ipcMain.handle('media:check-paths', async (_event, paths: string[]) => {
