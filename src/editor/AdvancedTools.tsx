@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type MotionKeyframe = { time:number; x:number; y:number; scale:number; opacity:number; ease?:'linear'|'easeIn'|'easeOut'|'easeInOut' };
+export type MotionKeyframe = { time:number; x:number; y:number; scale:number; opacity:number; ease?:'linear'|'easeIn'|'easeOut'|'easeInOut'|'bezier'; bezier?:{y1:number;y2:number} };
 export type TimelineMarker = { id:string; time:number; label:string; note:string };
 type SelectedClip = { id:string; name:string; start?:number; keyframes?:MotionKeyframe[]; lutPath?:string };
 export type EditorHotkeys = { split:string; undo:string; redo:string; remove:string };
@@ -13,12 +13,12 @@ type Props = {
 };
 export default function AdvancedTools({clip,current,onAddKeyframe,onUpdateKeyframe,onRemoveKeyframe,markers,onAddMarker,onRemoveMarker,onAddTemplate,onImportLut,hotkeys,onHotkeyChange}:Props){
  const [markerLabel,setMarkerLabel]=React.useState('Маркер'); const [markerNote,setMarkerNote]=React.useState('');
- const [x,setX]=React.useState(0); const [y,setY]=React.useState(0); const [scale,setScale]=React.useState(1); const [opacity,setOpacity]=React.useState(1); const [ease,setEase]=React.useState<'linear'|'easeIn'|'easeOut'|'easeInOut'>('linear');
- const [editingTime,setEditingTime]=React.useState<number|null>(null); const [frameTime,setFrameTime]=React.useState(current);
- React.useEffect(()=>{setFrameTime(current);setEditingTime(null);setX(0);setY(0);setScale(1);setOpacity(1);setEase('linear');},[clip?.id]);
+ const [x,setX]=React.useState(0); const [y,setY]=React.useState(0); const [scale,setScale]=React.useState(1); const [opacity,setOpacity]=React.useState(1); const [ease,setEase]=React.useState<'linear'|'easeIn'|'easeOut'|'easeInOut'|'bezier'>('linear');
+ const [editingTime,setEditingTime]=React.useState<number|null>(null); const [frameTime,setFrameTime]=React.useState(current); const [bezierY1,setBezierY1]=React.useState(0.25); const [bezierY2,setBezierY2]=React.useState(0.75);
+ React.useEffect(()=>{setFrameTime(current);setEditingTime(null);setX(0);setY(0);setScale(1);setOpacity(1);setEase('linear');setBezierY1(0.25);setBezierY2(0.75);},[clip?.id]);
  const frames=(clip?.keyframes||[]).slice().sort((a,b)=>a.time-b.time);
- const loadFrame=(frame:MotionKeyframe)=>{setEditingTime(frame.time);setFrameTime(frame.time);setX(frame.x);setY(frame.y);setScale(frame.scale);setOpacity(frame.opacity);setEase(frame.ease||'linear');};
- const frameDraft=()=>({time:Math.max(0,frameTime),x,y,scale,opacity,ease});
+ const loadFrame=(frame:MotionKeyframe)=>{setEditingTime(frame.time);setFrameTime(frame.time);setX(frame.x);setY(frame.y);setScale(frame.scale);setOpacity(frame.opacity);setEase(frame.ease||'linear');setBezierY1(frame.bezier?.y1??0.25);setBezierY2(frame.bezier?.y2??0.75);};
+ const frameDraft=()=>({time:Math.max(0,frameTime),x,y,scale,opacity,ease,...(ease==='bezier'?{bezier:{y1:bezierY1,y2:bezierY2}}:{})});
  const saveFrame=()=>{const frame=frameDraft();if(editingTime===null)onAddKeyframe(frame);else onUpdateKeyframe(editingTime,frame);setEditingTime(frame.time);};
  return <div className="effectTools">
   <b>АНИМАЦИЯ И ПРОДВИНУТЫЕ ИНСТРУМЕНТЫ</b>
@@ -30,7 +30,7 @@ export default function AdvancedTools({clip,current,onAddKeyframe,onUpdateKeyfra
    <label>Положение Y <input type="range" min="-1000" max="1000" step="1" value={y} onChange={e=>setY(Number(e.target.value))}/><small>{y}px</small></label>
    <label>Масштаб <input type="range" min="0.1" max="5" step="0.01" value={scale} onChange={e=>setScale(Number(e.target.value))}/><small>{scale.toFixed(2)}×</small></label>
    <label>Прозрачность <input type="range" min="0" max="1" step="0.01" value={opacity} onChange={e=>setOpacity(Number(e.target.value))}/><small>{Math.round(opacity*100)}%</small></label>
-   <label>Кривая движения<select value={ease} onChange={e=>setEase(e.target.value as typeof ease)}><option value="linear">Линейная</option><option value="easeIn">Плавный разгон</option><option value="easeOut">Плавное торможение</option><option value="easeInOut">Плавный старт и стоп</option></select></label>
+   <label>Кривая движения<select value={ease} onChange={e=>setEase(e.target.value as typeof ease)}><option value="linear">Линейная</option><option value="easeIn">Плавный разгон</option><option value="easeOut">Плавное торможение</option><option value="easeInOut">Плавный старт и стоп</option><option value="bezier">Пользовательская Bezier-кривая</option></select></label>{ease==='bezier'&&<div className="bezierControls"><label>Точка кривой 1 · Y <input type="range" min="0" max="1" step="0.01" value={bezierY1} onChange={e=>setBezierY1(Number(e.target.value))}/><small>{bezierY1.toFixed(2)}</small></label><label>Точка кривой 2 · Y <input type="range" min="0" max="1" step="0.01" value={bezierY2} onChange={e=>setBezierY2(Number(e.target.value))}/><small>{bezierY2.toFixed(2)}</small></label><small>Настраиваемая кубическая Bezier-кривая применяется к интерполяции движения.</small></div>}
    <div className="keyframeActions"><button onClick={saveFrame}>{editingTime===null?'＋ Создать ключевой кадр':'Сохранить изменения кадра'}</button>{editingTime!==null&&<button className="keyframeCancel" onClick={()=>{setEditingTime(null);setFrameTime(current);}}>Новый кадр</button>}</div>
    <div className="keyframeList">{frames.map(k=><div className={'textItem '+(editingTime!==null&&Math.abs(editingTime-k.time)<.01?'keyframeSelected':'')} key={k.time}><button className="keyframeSelect" onClick={()=>loadFrame(k)}>◆ {k.time.toFixed(2)}с</button><small>X {k.x} · Y {k.y} · {k.scale.toFixed(2)}× · {Math.round(k.opacity*100)}% · {k.ease||'linear'}</small><button onClick={()=>{onRemoveKeyframe(k.time);if(editingTime!==null&&Math.abs(editingTime-k.time)<.01)setEditingTime(null);}}>Удалить</button></div>)}</div>
   </div></>:<p>Выберите видеоклип на таймлайне, чтобы редактировать его ключевые кадры.</p>}

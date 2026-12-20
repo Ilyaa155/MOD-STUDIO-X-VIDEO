@@ -118,3 +118,12 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 - Added selectable fade-in/fade-out transition presets and per-edge duration controls for the selected clip.
 - Added equal-gap distribution for multiple selected clips, alongside contiguous auto-alignment.
 - The transition library currently provides clip-edge fades; overlap-based transitions such as true cross-dissolve and wipe are still future work.
+
+
+## Spectrogram and custom animation curves
+- The selected audio clip now displays a locally calculated frequency spectrogram alongside its waveform. Analysis is performed in the renderer using decoded audio samples; no media is uploaded.
+- Keyframe easing includes editable cubic Bezier Y handles in addition to linear and standard ease presets. The same curve is used in preview and FFmpeg export interpolation.
+- The WAV export path now applies the optional peak limiter, matching the video export path.
+
+## Remaining advanced systems
+- Nested sequences, model-backed automatic object tracking, provider-backed AI editing/transcription, full matte spill suppression, and true multi-track transition presets are not claimed as complete in this build. They require additional project/render pipeline work or an explicitly configured model provider.
