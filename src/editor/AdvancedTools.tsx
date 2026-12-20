@@ -8,10 +8,10 @@ type Props = {
  clip:SelectedClip|null; current:number;
  onAddKeyframe:(frame:MotionKeyframe)=>void; onUpdateKeyframe:(oldTime:number,frame:MotionKeyframe)=>void; onRemoveKeyframe:(time:number)=>void;
  markers:TimelineMarker[]; onAddMarker:(label:string,note:string)=>void; onRemoveMarker:(id:string)=>void;
- onAddTemplate:(kind:'intro'|'shorts'|'cinematic')=>void; onTrackObject:()=>void;
+ onAddTemplate:(kind:'intro'|'shorts'|'cinematic')=>void; onTrackObject:()=>void; onAutoReframe:()=>void;
  onImportLut:(file:File)=>void; hotkeys:EditorHotkeys; onHotkeyChange:(name:keyof EditorHotkeys,value:string)=>void;
 };
-export default function AdvancedTools({clip,current,onAddKeyframe,onUpdateKeyframe,onRemoveKeyframe,markers,onAddMarker,onRemoveMarker,onAddTemplate,onImportLut,hotkeys,onHotkeyChange,onTrackObject}:Props){
+export default function AdvancedTools({clip,current,onAddKeyframe,onUpdateKeyframe,onRemoveKeyframe,markers,onAddMarker,onRemoveMarker,onAddTemplate,onImportLut,hotkeys,onHotkeyChange,onTrackObject,onAutoReframe}:Props){
  const [markerLabel,setMarkerLabel]=React.useState('Маркер'); const [markerNote,setMarkerNote]=React.useState('');
  const [x,setX]=React.useState(0); const [y,setY]=React.useState(0); const [scale,setScale]=React.useState(1); const [opacity,setOpacity]=React.useState(1); const [ease,setEase]=React.useState<'linear'|'easeIn'|'easeOut'|'easeInOut'|'bezier'>('linear');
  const [editingTime,setEditingTime]=React.useState<number|null>(null);
@@ -48,6 +48,6 @@ export default function AdvancedTools({clip,current,onAddKeyframe,onUpdateKeyfra
   <div className="advancedCard"><b>ШАБЛОНЫ ПРОЕКТА</b><p>Быстрый старт с готовой структурой титров и настроек проекта.</p><button onClick={()=>onAddTemplate('intro')}>Вступление · 5 секунд</button><button onClick={()=>onAddTemplate('shorts')}>Вертикальный Shorts · титр</button><button onClick={()=>onAddTemplate('cinematic')}>Кинематографичный титр</button></div>
   <div className="advancedCard"><b>LUT-КОРРЕКЦИЯ</b><p>Импортируйте файл .cube. LUT будет применён при экспорте, если путь к файлу доступен.</p><label className="filePick">＋ Импортировать LUT (.cube)<input type="file" accept=".cube" onChange={e=>{const f=e.target.files?.[0];if(f)onImportLut(f);e.currentTarget.value='';}}/></label>{clip?.lutPath&&<small>Для выбранного клипа назначен LUT-файл.</small>}</div>
   <div className="advancedCard"><b>ГОРЯЧИЕ КЛАВИШИ</b><p>Нажмите клавишу в поле, чтобы назначить своё сочетание. Ctrl используется для отмены и повтора.</p>{([['split','Разделить клип'],['undo','Отменить · Ctrl +'],['redo','Повторить · Ctrl +'],['remove','Удалить клип']] as [keyof EditorHotkeys,string][]).map(([name,label])=><label key={name}>{label}<input className="hotkeyInput" value={hotkeys[name]} readOnly onKeyDown={e=>{e.preventDefault();onHotkeyChange(name,e.key===' '?'Space':e.key);}} onFocus={e=>{e.currentTarget.select();}}/></label>)}</div>
-  <div className="advancedCard"><b>MOTION TRACKING</b><p>Локальный трекинг по шаблону анализирует центральную область выбранного видео и создаёт ключевые кадры перемещения. Это не AI-распознавание; сложные сцены нужно проверить вручную.</p><button onClick={onTrackObject} disabled={!clip}>Отследить объект в выбранном клипе</button></div>
+  <div className="advancedCard"><b>MOTION TRACKING</b><p>Локальный трекинг по шаблону анализирует центральную область выбранного видео и создаёт ключевые кадры перемещения. Это не AI-распознавание; сложные сцены нужно проверить вручную.</p><button onClick={onTrackObject} disabled={!clip}>Отследить движение объекта</button><button onClick={onAutoReframe} disabled={!clip}>✦ Автокадрирование с сопровождением объекта</button><small>Алгоритм ищет похожую область изображения и создаёт ключевые кадры. Это локальный шаблонный трекинг, не AI-распознавание; результат нужно проверить вручную.</small></div>
  </div>;
 }
