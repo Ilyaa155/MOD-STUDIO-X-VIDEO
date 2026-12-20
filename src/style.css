@@ -41,3 +41,5 @@
 .mediaFolders{display:flex;gap:6px;margin-top:10px}.mediaFolders button{flex:1;padding:7px 5px;border-radius:6px;background:#171a29;color:#9ba2ba;font-size:9px}.mediaFolders button.active{background:#30274d;color:#d5c9ff;box-shadow:inset 0 0 0 1px #66549a}
 
 .duckToggle{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #34334b;border-radius:9px;background:#171a29;font-size:11px}.duckToggle input{accent-color:#9274f5;width:15px;height:15px}.waveformPanel{margin-top:12px;padding:12px;border:1px solid #30344a;border-radius:10px;background:#111522}.waveformPanel b{font-size:9px;letter-spacing:.1em;color:#9298b1}.waveform{height:58px;display:flex;align-items:center;gap:2px;overflow:hidden;margin-top:10px}.waveform i{display:block;flex:1;min-width:2px;border-radius:2px;background:linear-gradient(180deg,#a78bfa,#5b72dc);opacity:.9}.effectTools>small{display:block;color:#858ba5;font-size:10px;line-height:1.5;margin:8px 0}
+
+.alphaExportToggle{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#c6baff;font-size:10px;padding:0 7px}.alphaExportToggle input{accent-color:#9474ff;width:14px;height:14px}

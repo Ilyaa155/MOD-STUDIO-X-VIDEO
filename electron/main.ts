@@ -12,7 +12,7 @@ type ExportClip = {
 };
 type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
-type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number; format?: 'mp4'|'mov'; duckMusic?:boolean };
+type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number; format?: 'mp4'|'mov'; duckMusic?:boolean; transparentBackground?:boolean };
 
 const getDuckExpression=(clip:ExportClip,all:ExportClip[],enabled:boolean)=>{if(!enabled||clip.kind!=='audio'||clip.name.startsWith('Озвучка'))return '';const windows=all.filter(v=>v.kind==='audio'&&v.name.startsWith('Озвучка')&&!v.muted).map(v=>{const start=Math.max(0,(v.start-clip.start)-0.12);const end=Math.max(0,(v.start+(v.sourceOut-v.sourceIn)/Math.max(.01,v.speed)-clip.start)+0.35);return end>start?`between(t,${start.toFixed(3)},${end.toFixed(3)})`:'';}).filter(Boolean);return windows.length?`if(${windows.join('+')},0.28,1)`:'';};
 
@@ -78,7 +78,8 @@ const runFfmpeg = (binary: string, args: string[], win: BrowserWindow, cwd?: str
 ipcMain.handle('export:video', async (event, request: ExportRequest) => {
  const win = BrowserWindow.fromWebContents(event.sender);
  if (!win) throw new Error('Окно редактора недоступно');
- const format=request?.format==='mov'?'mov':'mp4';
+ const transparentBackground=Boolean(request?.transparentBackground);
+ const format=transparentBackground?'mov':request?.format==='mov'?'mov':'mp4';
  const result = await dialog.showSaveDialog(win, { title: 'Экспорт видео', defaultPath: 'MOD-STUDIO-X-VIDEO.'+format, filters: [{ name: format==='mov'?'Видео MOV':'Видео MP4', extensions: [format] }] });
  if (result.canceled || !result.filePath) return { canceled: true };
  const clips = Array.isArray(request?.clips) ? request.clips : [];
@@ -105,7 +106,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
   }
   const eligible = clips.filter(c => !(c.muted && c.kind === 'audio'));
   const ffmpeg = app.isPackaged ? path.join(process.resourcesPath, 'ffmpeg', 'ffmpeg.exe') : (require('ffmpeg-static') as string);
-  const args: string[] = ['-y', '-f', 'lavfi', '-i', `color=c=black:s=${width}x${height}:r=${fps}:d=${end}`];
+  const args: string[] = ['-y', '-f', 'lavfi', '-i', `color=c=${transparentBackground?'black@0.0':'black'}:s=${width}x${height}:r=${fps}:d=${end}`];
   for (const file of inputs) args.push('-i', file);
   const inputAudio = await Promise.all(eligible.map((clip, index) => clip.kind === 'video' && !clip.muted ? probeHasAudio(ffmpeg, inputs[index]) : Promise.resolve(false)));
   const filters: string[] = ['[0:v]format=rgba[base0]'];
@@ -204,9 +205,8 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
   if (audioLabels.length) filters.push(`${audioLabels.join('')}amix=inputs=${audioLabels.length}:duration=longest:normalize=0,atrim=duration=${end}[aout]`);
   args.push('-filter_complex', filters.join(';'), '-map', '[vout]');
   if (audioLabels.length) args.push('-map', '[aout]'); else args.push('-an');
-  args.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(fps));
-  if (audioLabels.length) args.push('-c:a', 'aac', '-b:a', '192k');
-  if(format==='mp4')args.push('-movflags','+faststart');
+  if(transparentBackground){args.push('-c:v','prores_ks','-profile:v','4','-pix_fmt','yuva444p10le','-r',String(fps));if(audioLabels.length)args.push('-c:a','pcm_s16le');}
+  else{args.push('-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-r',String(fps));if(audioLabels.length)args.push('-c:a','aac','-b:a','192k');if(format==='mp4')args.push('-movflags','+faststart');}
   args.push('-t', String(end), result.filePath);
   await runFfmpeg(ffmpeg, args, win, temp);
   win.webContents.send('export:progress', end);
