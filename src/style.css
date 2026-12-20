@@ -68,3 +68,37 @@
 .workspace{display:flex!important;align-items:stretch}.workspace>.sidebar{flex:0 0 var(--dock-tools-width,220px);min-width:160px}.workspace>.center{flex:0 0 var(--dock-media-width,260px);min-width:180px}.workspace>.preview{flex:1 1 0;min-width:300px}.workspace>.dockPanel{min-height:0;overflow:auto}.dockGrip{height:23px;flex:0 0 23px;display:flex;align-items:center;justify-content:center;margin:-22px -13px 12px;padding:0 8px;background:#171a29;border-bottom:1px solid #30364d;color:#777f9d;font-size:8px;letter-spacing:.12em;cursor:grab;user-select:none}.dockPanel:active .dockGrip{cursor:grabbing}.dockPanel[draggable=true]{-webkit-user-drag:element}.dockPanel[draggable=true] .dockGrip:hover{color:#c8baff;background:#24213b}
 
 .graphViewportControls{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:8px;margin:8px 0}.graphViewportControls label{display:grid;gap:4px;font-size:10px}.graphViewportControls input{width:100%;accent-color:var(--accent)}.graphViewportControls button{white-space:nowrap;padding:6px 9px;font-size:10px}@media(max-width:700px){.graphViewportControls{grid-template-columns:1fr 1fr}.graphViewportControls button{grid-column:1/-1}}
+
+
+/* MOD STUDIO X — themed scrollbars */
+*{
+  scrollbar-width:thin;
+  scrollbar-color:#514779 #10131f;
+}
+*::-webkit-scrollbar{
+  width:9px;
+  height:9px;
+}
+*::-webkit-scrollbar-track{
+  background:#0d101b;
+  border:1px solid #1b2030;
+  border-radius:10px;
+}
+*::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#8066d8 0%,#514b83 100%);
+  border:2px solid #0d101b;
+  border-radius:10px;
+  min-height:28px;
+}
+*::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(180deg,#a18aff 0%,#7062b2 100%);
+}
+*::-webkit-scrollbar-thumb:active{
+  background:#a18aff;
+}
+*::-webkit-scrollbar-corner{
+  background:#0d101b;
+}
+*::-webkit-scrollbar-button{
+  display:none;
+}
