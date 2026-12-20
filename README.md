@@ -16,7 +16,7 @@ Desktop video editor built with Electron, React, TypeScript and Vite.
 - Per-clip color grading controls for brightness, contrast, and saturation, applied in preview and FFmpeg export.
 - Preview color effects: monochrome, warm tone and vivid saturation.
 - Fade-in/fade-out transitions on video and audio clips.
-- Circle and rounded preview masks.
+- Circle and rounded masks in preview and MP4 export.
 - Native project save/open using `.msxv` files.
 - Automatic local session snapshots with recovery of the latest autosaved project on desktop restart (media paths must remain available).
 - MP4 export through bundled FFmpeg, with selectable 720p, Full HD, 2K and 4K output and 24/30/60 FPS.
@@ -37,7 +37,7 @@ The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it
 ## Current limitations
 
 - The preview composites overlapping video clips from multiple tracks and synchronizes their playback to the timeline.
-- Circle/rounded masks currently affect preview only and are not burned into the exported file.
+- Circle and rounded masks are rendered with transparent edges in MP4 export.
 - Chroma Key (green-screen removal) and FFmpeg deshake stabilization are available per clip during export. Advanced keyframes, motion tracking, nested sequences and professional mask controls are not implemented yet.
 - MOD AI is intentionally marked unavailable until a real AI provider is configured.
 - Project files currently store absolute media paths for imported files. Keep source media in place when reopening a project on another computer.
