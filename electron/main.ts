@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 type ExportClip = {
  id: string; kind: 'video' | 'audio'; name: string; start: number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
- sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'; brightness?:number; contrast?:number; saturation?:number;
+ sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; audioBass?:number; audioTreble?:number; audioCompression?:boolean; noiseReduction?:boolean; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'; brightness?:number; contrast?:number; saturation?:number;
 };
 type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
@@ -152,7 +152,8 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const audioFadeIn = Math.max(0, Math.min(audioTimelineDuration, clip.fadeIn || 0));
     const audioFadeOut = Math.max(0, Math.min(audioTimelineDuration, clip.fadeOut || 0));
     const audioFades = (audioFadeIn ? `,afade=t=in:st=0:d=${audioFadeIn}` : '') + (audioFadeOut ? `,afade=t=out:st=${Math.max(0,audioTimelineDuration-audioFadeOut)}:d=${audioFadeOut}` : '');
-    filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${audioTempo.map(v => 'atempo=' + v).join(',')}${audioFades},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${audioDelay}|${audioDelay}[${audioLabel}]`);
+    const tone=`${clip.audioBass?`,equalizer=f=100:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioBass))}`:''}${clip.audioTreble?`,equalizer=f=8000:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioTreble))}`:''}${clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':''}${clip.noiseReduction?',afftdn=nf=-25':''}`;
+    filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${audioTempo.map(v => 'atempo=' + v).join(',')}${audioFades}${tone},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${audioDelay}|${audioDelay}[${audioLabel}]`);
      audioLabels.push('[' + audioLabel + ']');
     }
    } else {
@@ -169,7 +170,8 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const audioFadeIn = Math.max(0, Math.min(audioTimelineDuration, clip.fadeIn || 0));
     const audioFadeOut = Math.max(0, Math.min(audioTimelineDuration, clip.fadeOut || 0));
     const audioFades = (audioFadeIn ? `,afade=t=in:st=0:d=${audioFadeIn}` : '') + (audioFadeOut ? `,afade=t=out:st=${Math.max(0,audioTimelineDuration-audioFadeOut)}:d=${audioFadeOut}` : '');
-    filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${tempo}${audioFades},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${delay}|${delay}[${label}]`);
+    const tone=`${clip.audioBass?`,equalizer=f=100:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioBass))}`:''}${clip.audioTreble?`,equalizer=f=8000:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioTreble))}`:''}${clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':''}${clip.noiseReduction?',afftdn=nf=-25':''}`;
+    filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${tempo}${audioFades}${tone},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${delay}|${delay}[${label}]`);
     audioLabels.push('[' + label + ']');
    }
    inputIndex++;
@@ -226,8 +228,9 @@ ipcMain.handle('export:audio', async (event, request: ExportRequest) => {
   for(let i=0;i<eligible.length;i++){const clip=eligible[i];if(clip.kind==='video'&&!(await probeHasAudio(ffmpeg,inputs[i])))continue;
    const duration=clip.sourceOut-clip.sourceIn;const speed=Math.max(.25,Math.min(4,clip.speed||1));const tempo:number[]=[];let remaining=speed;while(remaining>2){tempo.push(2);remaining/=2;}while(remaining<.5){tempo.push(.5);remaining/=.5;}tempo.push(remaining);
    const total=duration/speed;const fi=Math.max(0,Math.min(total,clip.fadeIn||0));const fo=Math.max(0,Math.min(total,clip.fadeOut||0));const fades=(fi?',afade=t=in:st=0:d='+fi:'')+(fo?',afade=t=out:st='+Math.max(0,total-fo)+':d='+fo:'');
+   const tone=(clip.audioBass?',equalizer=f=100:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioBass)):'')+(clip.audioTreble?',equalizer=f=8000:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioTreble)):'')+(clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':'')+(clip.noiseReduction?',afftdn=nf=-25':'');
    const label='audio'+labels.length;const delay=Math.max(0,Math.round(clip.start*1000));
-   filters.push('['+i+':a]atrim=start='+clip.sourceIn+':duration='+duration+',asetpts=PTS-STARTPTS,'+tempo.map(v=>'atempo='+v).join(',')+fades+',volume='+Math.max(0,Math.min(2,clip.volume??1))+',adelay='+delay+'|'+delay+'['+label+']');labels.push('['+label+']');
+   filters.push('['+i+':a]atrim=start='+clip.sourceIn+':duration='+duration+',asetpts=PTS-STARTPTS,'+tempo.map(v=>'atempo='+v).join(',')+fades+tone+',volume='+Math.max(0,Math.min(2,clip.volume??1))+',adelay='+delay+'|'+delay+'['+label+']');labels.push('['+label+']');
   }
   if(!labels.length)throw new Error('В выбранных клипах нет доступного звука.');
   filters.push(labels.join('')+'amix=inputs='+labels.length+':duration=longest:normalize=0,atrim=duration='+end+'[aout]');
