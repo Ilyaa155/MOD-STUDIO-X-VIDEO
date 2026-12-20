@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 type ExportClip = {
  id: string; kind: 'video' | 'audio'; name: string; start: number; transitionIn?:'dissolve'|'wipe'|'slide'|'zoom'; transitionDuration?:number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
- sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; audioBass?:number; audioTreble?:number; audioCompression?:boolean; noiseReduction?:boolean; effect?: 'none'|'mono'|'warm'|'vivid'|'cinematic'|'vintage'|'softBlur'|'sharpen'|'night'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; chromaColor?:string; chromaSimilarity?:number; chromaBlend?:number; audioLimiter?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'|'ellipse'|'leftHalf'|'rightHalf'|'topHalf'|'bottomHalf'|'diamond'|'triangle'|'star'; brightness?:number; contrast?:number; saturation?:number;
+ sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; audioBass?:number; audioTreble?:number; audioCompression?:boolean; noiseReduction?:boolean; noiseReductionLevel?:number; effect?: 'none'|'mono'|'warm'|'vivid'|'cinematic'|'vintage'|'softBlur'|'sharpen'|'night'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; chromaColor?:string; chromaSimilarity?:number; chromaBlend?:number; audioLimiter?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'|'ellipse'|'leftHalf'|'rightHalf'|'topHalf'|'bottomHalf'|'diamond'|'triangle'|'star'; brightness?:number; contrast?:number; saturation?:number;
 };
 type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number;ease?:'linear'|'easeIn'|'easeOut'|'easeInOut'|'bezier';bezier?:{x1:number;y1:number;x2:number;y2:number}};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
@@ -198,7 +198,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const audioFadeOut = Math.max(0, Math.min(audioTimelineDuration, clip.fadeOut || 0));
     const audioFades = (audioFadeIn ? `,afade=t=in:st=0:d=${audioFadeIn}` : '') + (audioFadeOut ? `,afade=t=out:st=${Math.max(0,audioTimelineDuration-audioFadeOut)}:d=${audioFadeOut}` : '');
     const duck=getDuckExpression(clip,eligible,Boolean(request.duckMusic));
-    const tone=`${clip.audioBass?`,equalizer=f=100:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioBass))}`:''}${clip.audioTreble?`,equalizer=f=8000:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioTreble))}`:''}${clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':''}${clip.noiseReduction?',afftdn=nf=-25':''}${clip.audioLimiter?',alimiter=limit=0.95':''}${duck?`,volume='${duck}'`:''}`;
+    const tone=`${clip.audioBass?`,equalizer=f=100:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioBass))}`:''}${clip.audioTreble?`,equalizer=f=8000:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioTreble))}`:''}${clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':''}${clip.noiseReduction?',afftdn=nr='+Math.max(0,Math.min(40,clip.noiseReductionLevel??18))+':nf=-25':''}${clip.audioLimiter?',alimiter=limit=0.95':''}${duck?`,volume='${duck}'`:''}`;
     filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${audioTempo.map(v => 'atempo=' + v).join(',')}${audioFades}${tone},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${audioDelay}|${audioDelay}[${audioLabel}]`);
      audioLabels.push('[' + audioLabel + ']');
     }
@@ -216,7 +216,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const audioFadeIn = Math.max(0, Math.min(audioTimelineDuration, clip.fadeIn || 0));
     const audioFadeOut = Math.max(0, Math.min(audioTimelineDuration, clip.fadeOut || 0));
     const audioFades = (audioFadeIn ? `,afade=t=in:st=0:d=${audioFadeIn}` : '') + (audioFadeOut ? `,afade=t=out:st=${Math.max(0,audioTimelineDuration-audioFadeOut)}:d=${audioFadeOut}` : '');
-    const tone=`${clip.audioBass?`,equalizer=f=100:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioBass))}`:''}${clip.audioTreble?`,equalizer=f=8000:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioTreble))}`:''}${clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':''}${clip.noiseReduction?',afftdn=nf=-25':''}`;
+    const tone=`${clip.audioBass?`,equalizer=f=100:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioBass))}`:''}${clip.audioTreble?`,equalizer=f=8000:t=q:w=1:g=${Math.max(-12,Math.min(12,clip.audioTreble))}`:''}${clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':''}${clip.noiseReduction?',afftdn=nr='+Math.max(0,Math.min(40,clip.noiseReductionLevel??18))+':nf=-25':''}`;
     filters.push(`[${inputIndex}:a]atrim=start=${clip.sourceIn}:duration=${duration},asetpts=PTS-STARTPTS,${tempo}${audioFades}${tone},volume=${Math.max(0, Math.min(2, clip.volume ?? 1))},adelay=${delay}|${delay}[${label}]`);
     audioLabels.push('[' + label + ']');
    }
@@ -274,7 +274,7 @@ ipcMain.handle('export:audio', async (event, request: ExportRequest) => {
    const duration=clip.sourceOut-clip.sourceIn;const speed=Math.max(.25,Math.min(4,clip.speed||1));const tempo:number[]=[];let remaining=speed;while(remaining>2){tempo.push(2);remaining/=2;}while(remaining<.5){tempo.push(.5);remaining/=.5;}tempo.push(remaining);
    const total=duration/speed;const fi=Math.max(0,Math.min(total,clip.fadeIn||0));const fo=Math.max(0,Math.min(total,clip.fadeOut||0));const fades=(fi?',afade=t=in:st=0:d='+fi:'')+(fo?',afade=t=out:st='+Math.max(0,total-fo)+':d='+fo:'');
    const duck=getDuckExpression(clip,eligible,Boolean(request.duckMusic));
-   const tone=(clip.audioBass?',equalizer=f=100:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioBass)):'')+(clip.audioTreble?',equalizer=f=8000:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioTreble)):'')+(clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':'')+(clip.noiseReduction?',afftdn=nf=-25':'')+(clip.audioLimiter?',alimiter=limit=0.95':'')+(duck?',volume=\''+duck+'\'':'');
+   const tone=(clip.audioBass?',equalizer=f=100:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioBass)):'')+(clip.audioTreble?',equalizer=f=8000:t=q:w=1:g='+Math.max(-12,Math.min(12,clip.audioTreble)):'')+(clip.audioCompression?',acompressor=threshold=0.12:ratio=3:attack=20:release=250':'')+(clip.noiseReduction?',afftdn=nr='+Math.max(0,Math.min(40,clip.noiseReductionLevel??18))+':nf=-25':'')+(clip.audioLimiter?',alimiter=limit=0.95':'')+(duck?',volume=\''+duck+'\'':'');
    const label='audio'+labels.length;const delay=Math.max(0,Math.round(clip.start*1000));
    filters.push('['+i+':a]atrim=start='+clip.sourceIn+':duration='+duration+',asetpts=PTS-STARTPTS,'+tempo.map(v=>'atempo='+v).join(',')+fades+tone+',volume='+Math.max(0,Math.min(2,clip.volume??1))+',adelay='+delay+'|'+delay+'['+label+']');labels.push('['+label+']');
   }
