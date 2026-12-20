@@ -27,3 +27,7 @@
 .advancedCard{padding:13px;border:1px solid #30364d;background:#151a2a;border-radius:10px;display:flex;flex-direction:column;gap:9px}.advancedCard>b{font-size:10px;letter-spacing:.08em;color:#c4b9ff}.advancedCard p,.advancedCard small{font-size:9px;line-height:1.5;color:#9299b4}.advancedCard input:not([type=file]){background:#171a29;border:1px solid #343950;border-radius:6px;padding:8px;color:#f2f2fa;font:inherit;font-size:10px}.advancedCard input[type=range]{accent-color:#9276ff;padding:0}.advancedCard button,.filePick{background:#37305d;border-radius:7px;padding:9px 10px;font-size:10px;text-align:left;color:#eee}.filePick{position:relative;display:block;cursor:pointer}.filePick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.keyframeList{display:flex;flex-direction:column}.timelineMarker{position:absolute;top:24px;z-index:3;transform:translateX(-50%);background:#594b22;color:#ffe49a;border:1px solid #8b7131;border-radius:5px;padding:3px 5px;font-size:8px;max-width:110px;overflow:hidden;white-space:nowrap}.timeline{position:relative}
 
 .templateGallery{margin:14px}.templateGallery>b{font-size:11px}.templateGallery>small{font-size:9px;color:#9298b0}.templateGallery>button{background:#272b42;border:1px solid #414765;border-radius:7px;padding:9px 10px;text-align:left;font-size:10px}.screen{transition:aspect-ratio .2s ease,width .2s ease}
+
+
+/* Grouped timeline clips and multi-selection */
+.clip.groupedClip{border-style:dashed;border-width:2px}.clip.selectedClip{outline:2px solid #b8a5ff;outline-offset:1px;filter:brightness(1.12)}

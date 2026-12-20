@@ -63,3 +63,9 @@ Automatic object recognition/tracking and provider-backed AI features are not en
 - Choose 16:9, 9:16 (Shorts/Reels), 1:1, 4:5, or 4:3 output aspect ratios; the preview follows the selected format.
 - Project aspect ratio is saved in project files, autosave, and version history.
 - Starter project templates add timed title sequences and timeline markers for YouTube, Shorts/Reels, square posts, and social stories.
+
+
+## Bulk editor upgrade (in progress)
+- Multi-select timeline clips with Shift-click, group/ungroup clips, move a selected group together, and delete selected clips together.
+- The selected project aspect ratio is also persisted as a local preference between launches.
+- AI object recognition, speech transcription, automatic pause removal, and provider-backed generation remain unavailable until a real model/provider is configured. These are not represented as working features.
