@@ -12,7 +12,7 @@ type ExportClip = {
 };
 type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
-type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number };
+type ExportRequest = { clips: ExportClip[]; textOverlays?: ExportTitle[]; width: number; height: number; fps: number; format?: 'mp4'|'mov' };
 
 const motionExpression = (frames:ExportKeyframe[], key:'x'|'y'|'scale'|'opacity', fallback:number, timeExpr:string) => {
  if (!frames.length) return String(fallback);
@@ -70,7 +70,8 @@ const runFfmpeg = (binary: string, args: string[], win: BrowserWindow, cwd?: str
 ipcMain.handle('export:video', async (event, request: ExportRequest) => {
  const win = BrowserWindow.fromWebContents(event.sender);
  if (!win) throw new Error('Окно редактора недоступно');
- const result = await dialog.showSaveDialog(win, { title: 'Экспорт видео', defaultPath: 'MOD-STUDIO-X-VIDEO.mp4', filters: [{ name: 'Видео MP4', extensions: ['mp4'] }] });
+ const format=request?.format==='mov'?'mov':'mp4';
+ const result = await dialog.showSaveDialog(win, { title: 'Экспорт видео', defaultPath: 'MOD-STUDIO-X-VIDEO.'+format, filters: [{ name: format==='mov'?'Видео MOV':'Видео MP4', extensions: [format] }] });
  if (result.canceled || !result.filePath) return { canceled: true };
  const clips = Array.isArray(request?.clips) ? request.clips : [];
  if (!clips.some(c => c.kind === 'video')) throw new Error('Добавьте хотя бы один видеоклип на таймлайн.');
@@ -194,7 +195,8 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
   if (audioLabels.length) args.push('-map', '[aout]'); else args.push('-an');
   args.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(fps));
   if (audioLabels.length) args.push('-c:a', 'aac', '-b:a', '192k');
-  args.push('-movflags', '+faststart', '-t', String(end), result.filePath);
+  if(format==='mp4')args.push('-movflags','+faststart');
+  args.push('-t', String(end), result.filePath);
   await runFfmpeg(ffmpeg, args, win, temp);
   win.webContents.send('export:progress', end);
   return { canceled: false, filePath: result.filePath };

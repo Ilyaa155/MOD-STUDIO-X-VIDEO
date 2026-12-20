@@ -69,3 +69,11 @@ Automatic object recognition/tracking and provider-backed AI features are not en
 - Multi-select timeline clips with Shift-click, group/ungroup clips, move a selected group together, and delete selected clips together.
 - The selected project aspect ratio is also persisted as a local preference between launches.
 - AI object recognition, speech transcription, automatic pause removal, and provider-backed generation remain unavailable until a real model/provider is configured. These are not represented as working features.
+
+
+## Дополнительные инструменты
+- Поиск импортированных медиафайлов по названию.
+- Копирование и вставка набора визуальных эффектов и переходов между клипами.
+- Автовыравнивание выбранных клипов подряд без промежутков.
+- Полноэкранный режим предпросмотра.
+- Дополнительный контейнер экспорта MOV (H.264/AAC); MP4 остаётся форматом по умолчанию.
