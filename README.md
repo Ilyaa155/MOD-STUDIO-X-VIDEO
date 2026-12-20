@@ -9,7 +9,8 @@ Desktop video editor built with Electron, React, TypeScript and Vite.
 - Timeline clip positioning, drag-and-drop between compatible tracks, edge trimming, split, snapping and ripple delete.
 - Undo/redo for timeline edits and keyboard shortcuts.
 - Sequential video preview synchronized to the timeline playhead.
-- Voiceover recording while watching the video, with pause/resume and separate audio clips.
+- Voiceover recording while watching the video, with pause/resume, independent takes, and replacing a selected take from the playhead while preserving audio before/after the retake.
+- Automatic project version history with up to eight recent timeline snapshots and one-click restore.
 - Per-clip playback speed, volume and mute; track volume and mute.
 - Text overlays with timed visibility.
 - Import and export timed subtitles in SubRip (`.srt`) format; imported subtitle cues become editable text overlays.
@@ -38,6 +39,7 @@ The GitHub Actions workflow builds the Windows x64 NSIS installer and uploads it
 
 - The preview composites overlapping video clips from multiple tracks and synchronizes their playback to the timeline.
 - Circle and rounded masks are rendered with transparent edges in MP4 export.
+- Automatic project history keeps up to eight recent editing snapshots; voiceover retakes can replace the selected take from the playhead.
 - Chroma Key (green-screen removal) and FFmpeg deshake stabilization are available per clip during export. Advanced keyframes, motion tracking, nested sequences and professional mask controls are not implemented yet.
 - MOD AI is intentionally marked unavailable until a real AI provider is configured.
 - Project files currently store absolute media paths for imported files. Keep source media in place when reopening a project on another computer.
