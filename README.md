@@ -90,3 +90,5 @@ Audio EQ, compressor and noise-reduction switches are per-clip export filters. T
 - Дополнительные фильтры: cinematic, vintage, мягкое размытие, резкость и ночной тон.
 - Дополнительные маски: эллипс, левая и правая половины кадра.
 - Новые инструменты требуют проверки на реальных исходниках после сборки; nested sequences, AI/CV tracking и редактируемые кривые анимации остаются отдельными крупными задачами.
+
+- Workspace presets: standard, expanded preview, and expanded media library; the media bin has All/Video/Audio folder filters and filename search.
