@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 type ExportClip = {
  id: string; kind: 'video' | 'audio'; name: string; start: number;
  sourceIn: number; sourceOut: number; speed: number; volume: number; muted: boolean;
- sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; audioBass?:number; audioTreble?:number; audioCompression?:boolean; noiseReduction?:boolean; effect?: 'none'|'mono'|'warm'|'vivid'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'; brightness?:number; contrast?:number; saturation?:number;
+ sourcePath?: string; dataUrl?: string; lutPath?:string; keyframes?:ExportKeyframe[]; audioBass?:number; audioTreble?:number; audioCompression?:boolean; noiseReduction?:boolean; effect?: 'none'|'mono'|'warm'|'vivid'|'cinematic'|'vintage'|'softBlur'|'sharpen'|'night'; fadeIn?:number; fadeOut?:number; chromaKey?:boolean; stabilize?:boolean; mask?:'none'|'circle'|'rounded'|'ellipse'|'leftHalf'|'rightHalf'; brightness?:number; contrast?:number; saturation?:number;
 };
 type ExportKeyframe = {time:number;x:number;y:number;scale:number;opacity:number};
 type ExportTitle = { text:string; start:number; duration:number; fontSize:number; color:string; animation?:'none'|'fade'|'slide'|'zoom' };
