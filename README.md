@@ -83,3 +83,10 @@ Automatic object recognition/tracking and provider-backed AI features are not en
 - Saving over an existing project creates a neighboring `.bak` copy first.
 
 Audio EQ, compressor and noise-reduction switches are per-clip export filters. They are not live monitoring effects. Automatic CV object tracking, nested sequences, editable Bézier animation curves, true export queue, transparent video output, AI transcription, and AI-assisted editing still require additional implementation and/or external model integration; they are not claimed as completed in this release.
+
+
+## Расширение монтажных инструментов
+- Очередь экспорта: несколько заданий с разными разрешениями и MP4/MOV выполняются последовательно, с отдельным диалогом сохранения для каждого файла.
+- Дополнительные фильтры: cinematic, vintage, мягкое размытие, резкость и ночной тон.
+- Дополнительные маски: эллипс, левая и правая половины кадра.
+- Новые инструменты требуют проверки на реальных исходниках после сборки; nested sequences, AI/CV tracking и редактируемые кривые анимации остаются отдельными крупными задачами.

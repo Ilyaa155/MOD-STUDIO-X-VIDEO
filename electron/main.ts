@@ -117,7 +117,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const fadeIn = Math.max(0, Math.min(timelineDuration, clip.fadeIn || 0));
     const fadeOut = Math.max(0, Math.min(timelineDuration, clip.fadeOut || 0));
     const fades = (fadeIn ? `,fade=t=in:st=0:d=${fadeIn}` : '') + (fadeOut ? `,fade=t=out:st=${Math.max(0, timelineDuration-fadeOut)}:d=${fadeOut}` : '');
-    const presetEffect = clip.effect === 'mono' ? ',hue=s=0' : clip.effect === 'warm' ? ',colorbalance=rs=.08:gs=.02:bs=-.06' : clip.effect === 'vivid' ? ',eq=saturation=1.25:contrast=1.05' : '';
+    const presetEffect = clip.effect === 'mono' ? ',hue=s=0' : clip.effect === 'warm' ? ',colorbalance=rs=.08:gs=.02:bs=-.06' : clip.effect === 'vivid' ? ',eq=saturation=1.25:contrast=1.05' : clip.effect === 'cinematic' ? ',eq=contrast=1.2:saturation=.85,colorbalance=rs=.04:bs=-.03' : clip.effect === 'vintage' ? ',curves=vintage,eq=contrast=.9:saturation=.8' : clip.effect === 'softBlur' ? ',gblur=sigma=2' : clip.effect === 'sharpen' ? ',unsharp=5:5:0.8:3:3:0' : clip.effect === 'night' ? ',hue=h=205:s=.7,eq=brightness=-.12:saturation=.7' : '';
     const brightness = Math.max(-0.5, Math.min(0.5, clip.brightness || 0));
     const contrast = Math.max(0.5, Math.min(2, clip.contrast ?? 1));
     const saturation = Math.max(0, Math.min(2, clip.saturation ?? 1));
@@ -134,7 +134,7 @@ ipcMain.handle('export:video', async (event, request: ExportRequest) => {
     const lut = lutFile ? `,lut3d=file='${lutFile}'` : '';
     const chroma = clip.chromaKey ? ',chromakey=0x00FF00:0.15:0.08' : '';
     const stabilization = clip.stabilize ? ',deshake' : '';
-    const maskFilter = clip.mask === 'circle' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow(X-W/2,2)+pow(Y-H/2,2),pow(min(W,H)*0.48,2)),alpha(X,Y),0)'" : clip.mask === 'rounded' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(gt(abs(X-W/2),W/2-min(W,H)*0.12)*gt(abs(Y-H/2),H/2-min(W,H)*0.12),if(lte(pow(abs(X-W/2)-(W/2-min(W,H)*0.12),2)+pow(abs(Y-H/2)-(H/2-min(W,H)*0.12),2),pow(min(W,H)*0.12,2)),alpha(X,Y),0),alpha(X,Y))'" : '';
+    const maskFilter = clip.mask === 'circle' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow(X-W/2,2)+pow(Y-H/2,2),pow(min(W,H)*0.48,2)),alpha(X,Y),0)'" : clip.mask === 'rounded' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(gt(abs(X-W/2),W/2-min(W,H)*0.12)*gt(abs(Y-H/2),H/2-min(W,H)*0.12),if(lte(pow(abs(X-W/2)-(W/2-min(W,H)*0.12),2)+pow(abs(Y-H/2)-(H/2-min(W,H)*0.12),2),pow(min(W,H)*0.12,2)),alpha(X,Y),0),alpha(X,Y))'" : clip.mask === 'ellipse' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow((X-W/2)/(W*.48),2)+pow((Y-H/2)/(H*.38),2),1),alpha(X,Y),0)'" : clip.mask === 'leftHalf' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(X,W/2),alpha(X,Y),0)'" : clip.mask === 'rightHalf' ? ",geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(gte(X,W/2),alpha(X,Y),0)'" : '';
     filters.push(`[${inputIndex}:v]trim=start=${clip.sourceIn}:duration=${duration},setpts=(PTS-STARTPTS)/${clip.speed}${fades}${effect}${lut}${stabilization}${chroma},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=${fps},format=rgba${maskFilter}${motionFilters},setpts=PTS-STARTPTS+${clip.start}/TB[${label}]`);
     const overlayX = frames.length ? `(W-w)/2+${xExpr}` : '0';
     const overlayY = frames.length ? `(H-h)/2+${yExpr}` : '0';
